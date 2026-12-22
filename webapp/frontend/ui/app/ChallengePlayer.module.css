@@ -1,0 +1,209 @@
+.player {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  overflow: hidden;
+  background: #dcedf6;
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+}
+
+.pauseOverlay {
+  z-index: 30;
+}
+
+.gameControls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.activeMode {
+  padding: 0.7rem 1rem;
+  border: 1px solid rgb(255 255 255 / 75%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 94%);
+  box-shadow: 0 0.6rem 2rem rgb(20 37 74 / 14%);
+  color: var(--color-text-strong);
+  font-size: 0.85rem;
+  font-weight: 750;
+}
+
+.eyebrow {
+  display: block;
+  margin: 0 0 0.2rem;
+  color: #526bc0;
+  font-size: 0.62rem;
+  font-weight: 850;
+  letter-spacing: 0.12em;
+}
+
+.pauseActions {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.exit,
+.primary {
+  min-height: 2.75rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid rgb(255 255 255 / 75%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 94%);
+  box-shadow: 0 0.6rem 2rem rgb(20 37 74 / 14%);
+  color: var(--color-text-strong);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.exit:hover {
+  border-color: #b6c8f2;
+  background: #eff4ff;
+}
+
+.questionStack {
+  display: grid;
+  gap: 0.55rem;
+  width: min(28rem, calc(100vw - 2rem));
+}
+
+.hint,
+.context,
+.fact,
+.result,
+.error {
+  margin: 0;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid rgb(255 255 255 / 75%);
+  border-radius: 0.75rem;
+  background: rgb(255 255 255 / 96%);
+  box-shadow: 0 0.5rem 1.5rem rgb(20 37 74 / 12%);
+  color: var(--color-text);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.hint strong,
+.context strong,
+.fact strong {
+  color: var(--color-text-strong);
+}
+
+.result {
+  color: #34426c;
+  font-weight: 750;
+}
+
+.fact {
+  background: #f1f8f2;
+}
+
+.error {
+  background: #fdecea;
+  color: #8c1d18;
+}
+
+.state,
+.completion {
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: min(30rem, calc(100vw - 2rem));
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 2rem;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgb(255 255 255 / 80%);
+  border-radius: 1.5rem;
+  background: rgb(255 255 255 / 96%);
+  box-shadow: 0 1.5rem 4rem rgb(20 37 74 / 22%);
+  color: var(--color-text);
+  text-align: center;
+}
+
+.state p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.completionIcon {
+  display: grid;
+  width: 3.5rem;
+  height: 3.5rem;
+  place-items: center;
+  border-radius: 50%;
+  background: #e6f5eb;
+  color: #258348;
+  font-size: 1.6rem;
+  font-weight: 850;
+}
+
+.completion > .eyebrow {
+  margin-top: 0.4rem;
+}
+
+.completion h2 {
+  margin: 0;
+  color: var(--color-text-strong);
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}
+
+.completionActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.55rem;
+  margin-top: 0.4rem;
+}
+
+.primary {
+  border: 1px solid var(--color-primary);
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.primary:hover {
+  background: var(--color-primary-hover);
+}
+
+.exit:focus-visible,
+.primary:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .gameControls {
+    gap: 0.4rem;
+  }
+
+  .activeMode {
+    max-width: 10rem;
+    overflow: hidden;
+    padding: 0.6rem 0.75rem;
+    font-size: 0.75rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .exit {
+    padding: 0.55rem 0.7rem;
+    font-size: 0.68rem;
+  }
+
+  .state,
+  .completion {
+    padding: 1.5rem 1.1rem;
+  }
+}

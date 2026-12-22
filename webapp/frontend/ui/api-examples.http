@@ -1,0 +1,196 @@
+@baseUrl = http://localhost:8080/api
+@accessToken = replace-with-access-token
+
+### Get capital city questions
+GET {{baseUrl}}/questions?type=capitals
+Accept: application/json
+# Authorization: Bearer {{accessToken}}
+
+# Expected response:
+# [
+#   {
+#     "id": 101,
+#     "prompt": "Which city is the capital of France?",
+#     "hint": "Look in northern France, near the Seine.",
+#     "fact": "Paris is home to the Eiffel Tower and the Louvre."
+#   }
+# ]
+
+### Check a question answer
+POST {{baseUrl}}/questions/check
+Content-Type: application/json
+Accept: application/json
+# Authorization: Bearer {{accessToken}}
+
+{
+  "questionId": 101,
+  "answer": {
+    "lng": 2.3522,
+    "lat": 48.8566
+  }
+}
+
+# Expected response:
+# {
+#   "correctAnswer": {
+#     "lng": 2.3522,
+#     "lat": 48.8566
+#   },
+#   "correctness": "yes",
+#   "points": 10
+# }
+
+### Get a leaderboard
+GET {{baseUrl}}/leaderboard?gameModeId=1
+Accept: application/json
+# Authorization: Bearer {{accessToken}}
+
+# Expected response:
+# [
+#   { "name": "Atlas", "score": 80, "rank": 1 },
+#   { "name": "Compass", "score": 60, "rank": 2 },
+#   { "name": "Globetrotter", "score": 40, "rank": 3 }
+# ]
+
+### Create a country guess game
+POST {{baseUrl}}/country-guess/games
+Content-Type: application/json
+Accept: application/json
+
+{}
+
+# Expected response:
+# {
+#   "id": "13b42dd0-5f3a-454e-9a80-62e09521b845",
+#   "questions": [
+#     {
+#       "id": 36,
+#       "prompt": "Katera država je označena?",
+#       "hint": "",
+#       "fact": "",
+#       "mapCountries": ["Slovenia"]
+#     }
+#   ]
+# }
+
+### Guess the current country
+@gameId = 13b42dd0-5f3a-454e-9a80-62e09521b845
+POST {{baseUrl}}/country-guess/games/{{gameId}}/guess
+Content-Type: application/json
+Accept: application/json
+
+{
+  "questionId": 36,
+  "answer": "Slovenija"
+}
+
+# Expected response (a wrong guess returns isCorrect false and correctAnswer null):
+# {
+#   "isCorrect": true,
+#   "correctAnswer": "Slovenija",
+#   "finished": false
+# }
+
+### Skip the current country
+POST {{baseUrl}}/country-guess/games/{{gameId}}/skip
+Content-Type: application/json
+Accept: application/json
+
+{
+  "questionId": 36
+}
+
+# Expected response:
+# {
+#   "isCorrect": false,
+#   "correctAnswer": "Slovenija",
+#   "finished": false
+# }
+
+### Pause and resume the game clock
+POST {{baseUrl}}/country-guess/games/{{gameId}}/pause
+
+###
+POST {{baseUrl}}/country-guess/games/{{gameId}}/resume
+
+### Finish the game, also early
+POST {{baseUrl}}/country-guess/games/{{gameId}}/finish
+Accept: application/json
+
+# Expected response:
+# {
+#   "hits": 1,
+#   "totalQuestions": 10,
+#   "elapsedMs": 16419,
+#   "rounds": [
+#     {
+#       "questionId": 36,
+#       "correctAnswer": "Slovenija",
+#       "submittedAnswer": "slovenija",
+#       "isCorrect": true
+#     }
+#   ]
+# }
+
+### Get map GeoJSON
+GET {{baseUrl}}/geojson
+Accept: application/json
+# Authorization: Bearer {{accessToken}}
+
+# Expected response (abbreviated):
+# {
+#   "type": "FeatureCollection",
+#   "features": [
+#     {
+#       "type": "Feature",
+#       "properties": {
+#         "country": "Example country"
+#       },
+#       "geometry": {
+#         "type": "Polygon",
+#         "coordinates": [
+#           [
+#             [14.0, 46.0],
+#             [15.0, 46.0],
+#             [15.0, 47.0],
+#             [14.0, 46.0]
+#           ]
+#         ]
+#       }
+#     }
+#   ]
+# }
+
+### Register a new user
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "ucenec@primer.si",
+  "username": "ucenec",
+  "password": "dolgogeslo"
+}
+
+### Log in
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "ucenec@primer.si",
+  "password": "dolgogeslo"
+}
+
+# Expected response for register and login:
+# {
+#   "token": "eyJhbGciOi...",
+#   "user": {
+#     "id": "6f1c1f0e-...",
+#     "email": "ucenec@primer.si",
+#     "username": "ucenec",
+#     "createdAt": "2026-11-05T10:00:00.000Z"
+#   }
+# }
+
+### Get the current user
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{accessToken}}

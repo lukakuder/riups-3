@@ -1,0 +1,535 @@
+.shell,
+.map {
+  width: 100%;
+  height: 100%;
+}
+
+.shell {
+  position: relative;
+}
+
+.map {
+  position: relative;
+}
+
+.startButton {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.startSpinner.startSpinner {
+  position: absolute;
+  z-index: 0;
+  inset: -0.55rem;
+  display: block;
+  pointer-events: none;
+}
+
+.startSpinner.startSpinner > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-width: 0.2rem;
+}
+
+.startButton > button {
+  z-index: 1;
+}
+
+.mapBlurOverlay {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  transition: backdrop-filter 300ms ease;
+}
+
+.gameControls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+
+.readyControls {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.75rem;
+  padding: 0 1rem 0 0.8rem;
+  border: var(--border-glass);
+  border-radius: 999px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-floating);
+  color: var(--color-text-strong);
+  font-size: 0.85rem;
+  font-weight: 750;
+}
+
+.account svg {
+  flex: none;
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+button.account {
+  cursor: pointer;
+  transition: transform 140ms;
+}
+
+button.account:hover {
+  transform: translateY(-2px);
+}
+
+.accountName {
+  max-width: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.accountMenu {
+  position: relative;
+  padding: 0 1rem 0 0.45rem;
+}
+
+.accountProfile {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+.accountProfile:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+  border-radius: 999px;
+}
+
+.profilePanel.profilePanel {
+  top: 3.35rem;
+  left: 0;
+  width: min(20rem, calc(100vw - 1.5rem));
+}
+
+.profileCard {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 1.25rem;
+  background: var(--color-surface);
+  box-shadow: 0 1.25rem 3.5rem rgba(20 37 74, 0.22);
+  color: var(--color-text);
+}
+
+.profileHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.15rem 1.25rem 1rem;
+  background: var(--color-card);
+}
+
+.profileAvatar {
+  display: grid;
+  flex: 0 0 auto;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #e4e9f4;
+  color: #4559a4;
+  font-size: 1rem;
+  font-weight: 850;
+}
+
+.profileEyebrow {
+  margin: 0 0 0.25rem;
+  color: #627197;
+  font-size: 0.62rem;
+  font-weight: 850;
+  letter-spacing: 0.12em;
+}
+
+.profileTitle {
+  margin: 0;
+  color: var(--color-text-strong);
+  font-size: 1.25rem;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.profileDetails {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid #edf0f7;
+}
+
+.profileDetails div {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.profileDetails dt {
+  color: var(--color-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.profileDetails dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--color-text-strong);
+  font-size: 0.78rem;
+  font-weight: 750;
+  text-align: right;
+}
+
+.profileActions {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.85rem 1.25rem 1.25rem;
+}
+
+.profileAction {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-card);
+  color: var(--color-text-strong);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-align: center;
+  transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
+}
+
+.profileAction:hover {
+  border-color: #b6d2ff;
+  background: #eff6ff;
+  transform: translateY(-1px);
+}
+
+.profileAction:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.profilePageModal.profilePageModal {
+  height: calc(100dvh - 6rem);
+  box-sizing: border-box;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding-top: 2.5rem;
+  padding-bottom: 1.125rem;
+}
+
+.profilePageModal.profilePageModal::-webkit-scrollbar,
+.profilePageOverlay.profilePageOverlay::-webkit-scrollbar {
+  display: none;
+}
+
+.profileEditModal.profileEditModal {
+  height: auto;
+  box-sizing: border-box;
+  padding-top: 2.5rem;
+  padding-bottom: 1.125rem;
+}
+
+.profilePageOverlay.profilePageOverlay {
+  padding-top: 3rem;
+  padding-bottom: 3rem;
+  scrollbar-width: none;
+}
+
+.logout {
+  margin-left: 0.25rem;
+  padding: 0 0 0 0.7rem;
+  border: 0;
+  border-left: 1px solid var(--color-border);
+  background: none;
+  color: var(--color-muted);
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.logout:hover {
+  color: var(--color-primary);
+}
+
+button.account:focus-visible,
+.logout:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.activeMode,
+.stopwatch {
+  padding: 0.7rem 1rem;
+  border: var(--border-glass);
+  border-radius: 999px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-floating);
+  color: var(--color-text-strong);
+  font-size: 0.85rem;
+  font-weight: 750;
+}
+
+.stopwatch {
+  font-variant-numeric: tabular-nums;
+}
+
+.pauseActions {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.cardIcon {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  margin-bottom: 1rem;
+  border-radius: 0.85rem;
+  background: #edf2ff;
+  font-size: 1.35rem;
+}
+
+.cardTitle {
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.cardDescription {
+  margin-top: 0.45rem;
+  color: var(--color-muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.cardAction {
+  margin-top: auto;
+  padding-top: 1.25rem;
+  color: var(--color-primary);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.notices {
+  position: absolute;
+  z-index: 4;
+  top: 1rem;
+  left: 50%;
+  width: min(36rem, calc(100% - 2rem));
+  transform: translateX(-50%);
+  border: 1px solid #f1c5a5;
+  border-radius: 0.75rem;
+  background: #fff8f1;
+  box-shadow: var(--shadow-floating);
+  color: #713e20;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.notices p {
+  margin: 0;
+  padding: 0.75rem 1rem;
+}
+
+.notices p + p {
+  border-top: 1px solid #f1c5a5;
+}
+
+.projectFooter {
+  position: absolute;
+  z-index: 2;
+  bottom: 1rem;
+  left: 1.25rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  color: var(--color-text-strong);
+  font-size: 0.75rem;
+  line-height: 1.2;
+  pointer-events: none;
+  text-shadow: 0 1px 5px rgb(255 255 255 / 85%);
+}
+
+.projectFooter strong {
+  font-weight: 800;
+}
+
+.customChallengePanel {
+  position: absolute;
+  width: min(100%, 68rem);
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border: var(--border-glass);
+  border-radius: 1.5rem;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-panel);
+  text-align: center;
+}
+
+.customChallengeBack {
+  position: absolute;
+  top: 3rem;
+  left: 3rem;
+}
+
+.customChallengeEyebrow {
+  margin: 0 0 0.5rem;
+  color: #526bc0;
+  font-size: 0.7rem;
+  font-weight: 850;
+  letter-spacing: 0.14em;
+}
+
+.customChallengeTitle {
+  margin: 0;
+  font-size: clamp(1.65rem, 4vw, 2.5rem);
+  font-weight: 850;
+  letter-spacing: -0.045em;
+}
+
+.customChallengeDescription {
+  margin: 0.65rem 0 0;
+  color: var(--color-muted);
+}
+
+.customChallengeSection {
+  margin: 2rem 0 0.75rem;
+  font-size: 0.95rem;
+  font-weight: 800;
+  text-align: left;
+}
+
+.customChallengeOptions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.75rem;
+}
+
+.customChallengeFooter {
+  display: flex;
+  justify-content: center;
+  margin-top: 2rem;
+}
+
+.customChallengeOption.customChallengeOption {
+  justify-content: center;
+  min-height: auto;
+  padding: 0.95rem 1.1rem;
+}
+
+.customChallengeOption .cardTitle {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.customChallengeOption .cardDescription {
+  margin-top: 0.3rem;
+  font-size: 0.8rem;
+}
+
+.customChallengeSelected.customChallengeSelected {
+  border-color: #526bc0;
+  background: #eef2ff;
+  box-shadow: 0 0 0 1px #526bc0;
+}
+
+@media (max-width: 600px) {
+  .cardIcon {
+    margin-bottom: 0.7rem;
+  }
+
+  .cardAction {
+    padding-top: 0.8rem;
+  }
+
+  .gameControls {
+    gap: 0.4rem;
+  }
+
+  .activeMode {
+    max-width: 10rem;
+    overflow: hidden;
+    padding: 0.6rem 0.75rem;
+    font-size: 0.75rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Ob štoparici je premalo prostora še za ime načina, gumbi bi prekrili rezultat */
+  .activeMode:has(+ .stopwatch) {
+    display: none;
+  }
+
+  .projectFooter {
+    bottom: 0.85rem;
+    left: 0.75rem;
+    gap: 0.3rem;
+    font-size: 0.65rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mapBlurOverlay,
+  button.account {
+    transition: none;
+  }
+}
+
+
+.presetSearch {
+  grid-column: 1 / -1; /* cela vrstica nad karticami */
+  flex: 1 0 100%;      /* enako, če je vsebnik flex namesto grid */
+  box-sizing: border-box;
+  width: 100%;
+  height: 52px;        /* fiksna višina, da se ne raztegne kot kartica */
+  align-self: start;
+  padding: 0 20px;
+  border: 1px solid #d7dcec;
+  border-radius: 999px;
+  background: #fff;
+  font: inherit;
+  font-size: 1rem;
+}
+
+.presetSearch:focus {
+  outline: 2px solid #4361dd; /* prilagodi svoji barvi */
+  outline-offset: 2px;
+}
+
+.presetNoResults {
+  grid-column: 1 / -1;
+  flex: 1 0 100%;
+  text-align: center;
+}
