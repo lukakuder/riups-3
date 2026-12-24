@@ -278,6 +278,97 @@ export const challengeQuestionAcceptedAnswers = pgTable(
   ],
 );
 
+export const quizStatus = pgEnum("quiz_status", ["waiting", "in_progress", "completed"]);
+export const quizQuestionKind = pgEnum("quiz_question_kind", ["map", "choice", "text", "name"]);
+
+export const quizzes = pgTable(
+  "quizzes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    code: integer("code").notNull(),
+    name: text("name").notNull(),
+    subject: text("subject").notNull(),
+    grade: integer("grade").notNull(),
+    difficulty: integer("difficulty").notNull(),
+    questionNumber: integer("question_number").notNull(),
+    status: quizStatus("status").notNull().default("waiting"),
+    activeQuestion: integer("active_question").notNull().default(-1),
+    correctCount: integer("correct_count").notNull().default(0),
+    quizStartsAt: timestamp("quiz_starts_at", { withTimezone: true }),
+    questionStartedAt: timestamp("question_started_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (t) => [
+    index("quizzes_code_status_idx").on(t.code, t.status),
+    uniqueIndex("quizzes_active_code_idx")
+      .on(t.code)
+      .where(sql`${t.status} <> 'completed'`),
+  ],
+);
+
+export const quizQuestions = pgTable(
+  "quiz_questions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    quizId: uuid("quiz_id")
+      .notNull()
+      .references(() => quizzes.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    kind: quizQuestionKind("kind").notNull().default("text"),
+    title: text("title").notNull().default(""),
+    prompt: text("prompt").notNull(),
+    hint: text("hint").notNull().default(""),
+    fact: text("fact").notNull().default(""),
+
+    // Za multiple choice vprasanja
+    options: text("options").array(),
+    answer: text("answer"),
+    acceptedAnswers: text("accepted_answers").array(),
+    geoObjectId: text("geo_object_id").references(() => geoObjects.id, { onDelete: "set null" }),
+    mapContextGeoObjectId: text("map_context_geo_object_id").references(() => geoObjects.id, {
+      onDelete: "set null",
+    }),
+    targetLng: doublePrecision("target_lng"),
+    targetLat: doublePrecision("target_lat"),
+    countryId: integer("country_id").references(() => guessCountries.id, { onDelete: "set null" }),
+    availableTime: integer("available_time").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (t) => [uniqueIndex("quiz_questions_quiz_position_idx").on(t.quizId, t.position)],
+);
+
+export const quizPlayers = pgTable(
+  "quiz_players",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    quizId: uuid("quiz_id")
+      .notNull()
+      .references(() => quizzes.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    score: integer("score").notNull().default(0),
+    correctAnswers: integer("correct_answers").notNull().default(0),
+    lastAnswered: integer("last_answered").notNull().default(-1),
+    socket: text("socket").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (t) => [
+    uniqueIndex("quiz_players_quiz_name_idx").on(t.quizId, t.name),
+    uniqueIndex("quiz_players_quiz_socket_idx").on(t.quizId, t.socket),
+  ],
+);
+
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
 export type Question = typeof questions.$inferSelect;
@@ -290,4 +381,9 @@ export type NewPreset = typeof presets.$inferInsert;
 export type NewPresetCategory = typeof presetCategories.$inferInsert;
 export type NewChallenge = typeof challenges.$inferInsert;
 export type NewChallengeQuestion = typeof challengeQuestions.$inferInsert;
-
+export type Quiz = typeof quizzes.$inferSelect;
+export type NewQuiz = typeof quizzes.$inferInsert;
+export type QuizQuestion = typeof quizQuestions.$inferSelect;
+export type NewQuizQuestion = typeof quizQuestions.$inferInsert;
+export type QuizPlayer = typeof quizPlayers.$inferSelect;
+export type NewQuizPlayer = typeof quizPlayers.$inferInsert;
