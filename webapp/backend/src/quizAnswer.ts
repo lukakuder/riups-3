@@ -5,6 +5,21 @@ import { db } from "./db/index.js";
 import { geoObjects, guessCountries, type QuizQuestion } from "./db/schema.js";
 import { type LngLat, MAX_POINTS, scoreAnswer } from "./scoring.js";
 
+export const MIN_TIME_FACTOR = 0.5;
+
+export function applyTimeDecay(basePoints: number, elapsedMs: number, availableTimeSeconds: number): number {
+	if (basePoints <= 0) return 0;
+
+	const totalMs = availableTimeSeconds * 1000;
+	if (totalMs <= 0) return Math.round(basePoints);
+
+	const clampedElapsed = Math.min(Math.max(elapsedMs, 0), totalMs);
+	const remainingRatio = 1 - clampedElapsed / totalMs;
+	const timeFactor = MIN_TIME_FACTOR + (1 - MIN_TIME_FACTOR) * remainingRatio;
+
+	return Math.round(basePoints * timeFactor);
+}
+
 function scoreTextAnswer(isCorrect: boolean, correctAnswer: string | null) {
 	return {
 		is_correct: isCorrect,
@@ -52,7 +67,7 @@ async function evaluateMapAnswer(question: QuizQuestion, answer: unknown) {
 	};
 }
 
-export async function evaluateQuizAnswer(question: QuizQuestion, answer: unknown) {
+async function evaluateRawAnswer(question: QuizQuestion, answer: unknown) {
 	if (question.kind === "map") {
 		return evaluateMapAnswer(question, answer);
 	}
@@ -81,4 +96,16 @@ export async function evaluateQuizAnswer(question: QuizQuestion, answer: unknown
 
 	const isCorrect = isAcceptedCountryName(text, accepted);
 	return scoreTextAnswer(isCorrect, question.answer ?? accepted[0] ?? null);
+}
+
+export async function evaluateQuizAnswer(question: QuizQuestion, answer: unknown, elapsedMs = 0) {
+	const result = await evaluateRawAnswer(question, answer);
+	if ("error" in result) {
+		return result;
+	}
+
+	return {
+		...result,
+		points: applyTimeDecay(result.points, elapsedMs, question.availableTime),
+	};
 }

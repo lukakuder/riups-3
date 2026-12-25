@@ -110,6 +110,7 @@ export function initializeSockets(server: http.Server): Server {
 
 		socket.on("answer", async (code: string, answer: unknown, ack) => {
 			try {
+				const answeredAt = Date.now();
 				const quizCode = Number(code);
 				if (!Number.isInteger(quizCode)) {
 					return ack?.({ success: false, error: "Invalid code" });
@@ -148,7 +149,9 @@ export function initializeSockets(server: http.Server): Server {
 					return ack?.({ success: false, error: "You have already tried answering this question" });
 				}
 
-				const evaluated = await evaluateQuizAnswer(question, answer);
+				const elapsedMs = answeredAt - quiz.questionStartedAt!.getTime();
+
+				const evaluated = await evaluateQuizAnswer(question, answer, elapsedMs);
 				if ("error" in evaluated) {
 					return ack?.({ success: false, error: evaluated.error });
 				}
