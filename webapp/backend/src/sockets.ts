@@ -8,6 +8,7 @@ import {
 	quizzes,
 } from "./db/schema.js";
 import { evaluateQuizAnswer } from "./quizAnswer.js";
+import { finishQuestionEarly } from "./game.js";
 
 export function initializeSockets(server: http.Server): Server {
 	const io = new Server(server, { cors: { origin: "*" } });
@@ -177,6 +178,15 @@ export function initializeSockets(server: http.Server): Server {
 						.update(quizzes)
 						.set({ correctCount: sql`${quizzes.correctCount} + 1` })
 						.where(eq(quizzes.id, quiz.id));
+				}
+
+				const players = await db
+					.select({ lastAnswered: quizPlayers.lastAnswered })
+					.from(quizPlayers)
+					.where(eq(quizPlayers.quizId, quiz.id));
+
+				if (players.length > 0 && players.every((p) => p.lastAnswered === quiz.activeQuestion)) {
+					finishQuestionEarly(String(quizCode));
 				}
 
 				ack?.({
