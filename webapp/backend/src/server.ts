@@ -1,4 +1,5 @@
 import "dotenv/config";
+import http from "node:http";
 import cors from "cors";
 import express, { type ErrorRequestHandler } from "express";
 import { authRouter } from "./routes/auth.js";
@@ -9,6 +10,7 @@ import { questionsRouter } from "./routes/questions.js";
 import { geojsonRouter } from "./routes/geojson.js";
 import {presetsRouter} from "./routes/presets.js";
 import { usersRouter } from "./routes/users.js";
+import { initializeSockets } from "./sockets.js";
 
 const port = Number(process.env.PORT ?? 8080);
 
@@ -37,6 +39,9 @@ const handleError: ErrorRequestHandler = (error, _req, res, _next) => {
 
 app.use(handleError);
 
-app.listen(port, () => {
+const server = http.createServer(app);
+initializeSockets(server);
+
+server.listen(port, () => {
   console.log(`API teče na http://localhost:${port}/api`);
 });
