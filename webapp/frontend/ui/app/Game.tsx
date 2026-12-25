@@ -1133,6 +1133,7 @@ const showPreviousResult = isCountryGuess || game.questions[game.questionIndex -
           <h2 className={styles.modeChoiceTitle}>{quiz.name}</h2>
           <p className={styles.customChallengeDescription}>{gameText.quiz.codeLabel}</p>
           <p className={styles.quizCode}>{quiz.code}</p>
+          <p> TOOD: to spremeni v stran ko je na android aplikaciji, kjere je prikazana koda kviza in prijavljeni uporabniki </p>
           <div className={styles.customChallengeFooter}>
             <GameButton type="back" label={gameText.quiz.close} onClick={() => setQuiz(null)} />
           </div>
