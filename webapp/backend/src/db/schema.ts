@@ -278,6 +278,23 @@ export const challengeQuestionAcceptedAnswers = pgTable(
   ],
 );
 
+export const challengeResults = pgTable(
+  "challenge_results",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    challengeId: uuid("challenge_id")
+      .notNull()
+      .references(() => challenges.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    score: integer("score").notNull(),
+    solvedAt: timestamp("solved_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  // Vsak poskus je svoja vrstica, lestvica pa upošteva najboljšega za vsakega uporabnika
+  (t) => [index("challenge_results_challenge_user_score_idx").on(t.challengeId, t.userId, t.score)],
+);
+
 export const quizStatus = pgEnum("quiz_status", ["waiting", "in_progress", "completed"]);
 export const quizQuestionKind = pgEnum("quiz_question_kind", ["map", "choice", "text", "name"]);
 
@@ -387,3 +404,4 @@ export type QuizQuestion = typeof quizQuestions.$inferSelect;
 export type NewQuizQuestion = typeof quizQuestions.$inferInsert;
 export type QuizPlayer = typeof quizPlayers.$inferSelect;
 export type NewQuizPlayer = typeof quizPlayers.$inferInsert;
+export type NewChallengeResult = typeof challengeResults.$inferInsert;

@@ -85,6 +85,13 @@
       "when": 1798123902889,
       "tag": "0011_quizzes",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798209781590,
+      "tag": "0012_challenge_results",
+      "breakpoints": true
     }
   ]
 }
