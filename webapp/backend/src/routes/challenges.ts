@@ -9,6 +9,7 @@ import {
   challengeQuestionAcceptedAnswers,
   challengeQuestionOptions,
   challengeQuestions,
+  challengeResults,
   challenges,
   follows,
   geoObjectCategories,
@@ -20,7 +21,7 @@ import {
   type QuestionKind,
 } from "../db/schema.js";
 import { pointInArea } from "../geometry.js";
-import { scoreAnswer, type LngLat } from "../scoring.js";
+import { MAX_POINTS, scoreAnswer, type LngLat } from "../scoring.js";
 import { buildChallenge } from "./challenges/index.js";
 import type { Filter } from "./challenges/types.js";
 
@@ -368,6 +369,80 @@ const isLngLat = (value: unknown): value is LngLat => {
   );
 };
 
+type SubmittedAnswer = { questionId: string; answer: string | LngLat };
+
+const parseAnswers = (body: unknown): SubmittedAnswer[] | null => {
+  if (!isRecord(body) || !Array.isArray(body.answers) || body.answers.length > MAX_QUESTIONS) return null;
+  const answers: SubmittedAnswer[] = [];
+  for (const item of body.answers) {
+    if (!isRecord(item) || typeof item.questionId !== "string") return null;
+    if (typeof item.answer !== "string" && !isLngLat(item.answer)) return null;
+    answers.push({ questionId: item.questionId, answer: item.answer });
+  }
+  return answers;
+};
+
+const scoreChallenge = async (challengeId: string, answers: SubmittedAnswer[]): Promise<number | null> => {
+  const questions = await db
+    .select({
+      id: challengeQuestions.id,
+      type: challengeQuestions.type,
+      targetLng: challengeQuestions.targetLng,
+      targetLat: challengeQuestions.targetLat,
+      targetGeometry: geoObjects.geometry,
+    })
+    .from(challengeQuestions)
+    .leftJoin(geoObjects, eq(challengeQuestions.targetGeoObjectId, geoObjects.id))
+    .where(eq(challengeQuestions.challengeId, challengeId));
+
+  const answerByQuestion = new Map(answers.map(({ questionId, answer }) => [questionId, answer]));
+  if (!questions.length || answers.length !== questions.length || answerByQuestion.size !== questions.length) {
+    return null;
+  }
+
+  const questionIds = questions.map(({ id }) => id);
+  const [correctOptions, acceptedAnswers] = await Promise.all([
+    db
+      .select({ questionId: challengeQuestionOptions.questionId, value: challengeQuestionOptions.value })
+      .from(challengeQuestionOptions)
+      .where(and(inArray(challengeQuestionOptions.questionId, questionIds), eq(challengeQuestionOptions.isCorrect, true))),
+    db
+      .select({
+        questionId: challengeQuestionAcceptedAnswers.questionId,
+        value: challengeQuestionAcceptedAnswers.value,
+      })
+      .from(challengeQuestionAcceptedAnswers)
+      .where(inArray(challengeQuestionAcceptedAnswers.questionId, questionIds)),
+  ]);
+
+  let score = 0;
+  for (const question of questions) {
+    const answer = answerByQuestion.get(question.id);
+    if (answer === undefined) return null;
+
+    if (question.type === "map_click") {
+      if (typeof answer === "string") return null;
+      const geometry: Geometry = question.targetGeometry ?? {
+        type: "Point",
+        coordinates: [question.targetLng!, question.targetLat!],
+      };
+      score += scoreAnswer(answer, geometry).points;
+      continue;
+    }
+
+    if (typeof answer !== "string") return null;
+    const isCorrect =
+      question.type === "choice"
+        ? correctOptions.some(({ questionId, value }) => questionId === question.id && value === answer)
+        : isAcceptedCountryName(
+            answer,
+            acceptedAnswers.filter(({ questionId }) => questionId === question.id).map(({ value }) => value),
+          );
+    if (isCorrect) score += MAX_POINTS;
+  }
+  return score;
+};
+
 const readRouteId = (value: string | string[] | undefined) =>
   typeof value === "string" && UUID_PATTERN.test(value) ? value : null;
 
@@ -711,18 +786,28 @@ challengesRouter.post("/:challengeId/questions/:questionId/answer", async (req, 
   });
 });
 
-challengesRouter.get("/:challengeId", async (req, res) => {
+challengesRouter.post("/:challengeId/results", async (req, res) => {
   const challengeId = readRouteId(req.params.challengeId);
-  if (!challengeId) {
+  if (!challengeId || !(await getAccessibleChallenge(challengeId, res.locals.userId))) {
     res.status(404).json({ error: "Izziv ne obstaja" });
     return;
   }
-  const challenge = await loadChallenge(challengeId, res.locals.userId);
-  if (!challenge) {
-    res.status(404).json({ error: "Izziv ne obstaja" });
+  const answers = parseAnswers(req.body);
+  if (!answers) {
+    res.status(400).json({ error: "Telo zahteve mora vsebovati seznam answers z questionId in answer" });
     return;
   }
-  res.json(challenge);
+  const score = await scoreChallenge(challengeId, answers);
+  if (score === null) {
+    res.status(400).json({ error: "Odgovori se ne ujemajo z vprašanji izziva" });
+    return;
+  }
+
+  const [result] = await db
+    .insert(challengeResults)
+    .values({ challengeId, userId: res.locals.userId, score })
+    .returning({ id: challengeResults.id, score: challengeResults.score, solvedAt: challengeResults.solvedAt });
+  res.status(201).json(result);
 });
 
 challengesRouter.patch("/:challengeId/visibility", async (req, res) => {
