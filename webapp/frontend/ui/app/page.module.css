@@ -400,8 +400,89 @@ button.account:focus-visible,
 
 .customChallengeBack {
   position: absolute;
-  top: 3rem;
-  left: 3rem;
+  top: 2rem;
+  left: 2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.quizToggle {
+  display: inline-flex;
+  height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  background: var(--color-surface);
+  color: var(--color-text-strong);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.quizToggleActive {
+  border-color: #526bc0;
+  background: #eef2ff;
+  color: #384fa1;
+}
+
+.switchTrack {
+  display: inline-flex;
+  width: 2rem;
+  height: 1.15rem;
+  flex: 0 0 auto;
+  align-items: center;
+  padding: 0.1rem;
+  border-radius: 999px;
+  background: #b9c1d1;
+  transition: background-color 140ms;
+}
+
+.quizToggleActive .switchTrack {
+  background: #526bc0;
+}
+
+.switchThumb {
+  width: 0.95rem;
+  height: 0.95rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(20 37 74 / 25%);
+  transition: transform 140ms;
+}
+
+.quizToggleActive .switchThumb {
+  transform: translateX(0.85rem);
+}
+
+.modeChoiceModal.modeChoiceModal {
+  width: min(100%, 34rem);
+}
+
+.modeChoiceTitle {
+  margin: 0;
+  font-size: clamp(1.35rem, 3vw, 1.85rem);
+  font-weight: 850;
+  letter-spacing: -0.03em;
+}
+
+.modeChoiceActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.quizCode {
+  margin: 1.25rem 0 0;
+  font-size: 2.4rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: var(--color-primary);
+  font-variant-numeric: tabular-nums;
 }
 
 .customChallengeEyebrow {

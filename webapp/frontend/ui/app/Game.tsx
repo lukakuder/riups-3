@@ -62,7 +62,8 @@ import {
   skipNameQuestion,
 } from '@/api/apiQuestionsService';
 import type { GameMode, LngLat, Preset, Question } from '@/api/types';
-import type { ChallengeSummary } from '@/api/challengesService';
+import { requestJson } from '@/api/api';
+import { getChallenge, type ChallengeSummary } from '@/api/challengesService';
 import ChallengePlayer from './ChallengePlayer';
 import FollowingPanel from './FollowingPanel';
 setWorkerUrl('maplibre-gl-worker.mjs');
@@ -122,7 +123,11 @@ function Game() {
 
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [selectedChallenge, setSelectedChallenge] = useState<ChallengeSummary | null>(null);
   const [playingChallenge, setPlayingChallenge] = useState<ChallengeSummary | null>(null);
+  const [isQuiz, setIsQuiz] = useState(false);
+  const [creatingQuiz, setCreatingQuiz] = useState(false);
+  const [quiz, setQuiz] = useState<{ code: number; name: string } | null>(null);
 
   const [isCustomChallengeOpen, setIsCustomChallengeOpen] = useState(false);
 
@@ -654,6 +659,7 @@ const showPreviousResult = isCountryGuess || game.questions[game.questionIndex -
     setChallengeRegion(null);
     setChallengeContinents([]);
     setChallengeGameType(null);
+    setIsQuiz(false);
   };
 
   const selectChallengeRegion = (region: ChallengeRegion) => {
@@ -670,22 +676,69 @@ const showPreviousResult = isCountryGuess || game.questions[game.questionIndex -
     setChallengeContinents(next);
   };
 
+  const createQuiz = async (name: string, questions: unknown[]) => {
+    setCreatingQuiz(true);
+    try {
+      const created = (await requestJson('/quizzes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, questions }),
+      })) as { code: number; name: string };
+      setQuiz(created);
+      return true;
+    } catch (error) {
+      dispatch({ type: 'error', message: gameText.quiz.createError(errorMessage(error)) });
+      return false;
+    } finally {
+      setCreatingQuiz(false);
+    }
+  };
+
   const startCustomChallenge = async () => {
     if (!challengeRegionKind || !challengeGameType) return;
     const gameType = challengeGameType;
     const regions = challengeRegion
       ? challengeRegion === 'slovenia' ? ['slovenia'] : []
       : challengeContinents.map((c) => c.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`));
+    const name = gameText.modes.customChallenge.gameTypes[gameType].name;
+
+    if (isQuiz) {
+      try {
+        const questions = await getChallengeQuestions(CHALLENGE_TYPE_CATEGORIES[gameType], regions);
+        if (questions.length === 0) {
+          dispatch({ type: 'error', message: gameText.errors.noQuestions });
+          return;
+        }
+        if (await createQuiz(name, questions)) {
+          closeCustomChallenge();
+          resetGame('ready');
+        }
+      } catch (error) {
+        dispatch({ type: 'error', message: gameText.errors.loadQuestions(errorMessage(error)) });
+      }
+      return;
+    }
 
     await selectMode(
       {
         ...GAME_MODES[0],
-        name: gameText.modes.customChallenge.gameTypes[gameType].name,
+        name,
         display: gameType === 'countries' ? { city: true } : { country: true },
       } as GameMode,
       () => getChallengeQuestions(CHALLENGE_TYPE_CATEGORIES[gameType], regions),
     );
     closeCustomChallenge();
+  };
+
+  const startQuizFromChallenge = async (challenge: ChallengeSummary) => {
+    try {
+      const fullChallenge = await getChallenge(challenge.id);
+      if (await createQuiz(fullChallenge.title, fullChallenge.questions)) {
+        setSelectedChallenge(null);
+      }
+    } catch (error) {
+      dispatch({ type: 'error', message: gameText.quiz.createError(errorMessage(error)) });
+    }
   };
 
   const startPreset = async (preset: Preset) => {
@@ -781,7 +834,7 @@ const showPreviousResult = isCountryGuess || game.questions[game.questionIndex -
             onLogin={() => setIsAuthOpen(true)}
             onLogout={auth.logout}
             onUpdateProfile={auth.updateProfile}
-            onPlayChallenge={setPlayingChallenge}
+            onPlayChallenge={setSelectedChallenge}
           />
           <GameButton
             type="help"
@@ -855,7 +908,7 @@ const showPreviousResult = isCountryGuess || game.questions[game.questionIndex -
         </>
       )}
       {(!game.activeMode || (isQuizComplete && !isCountryGuess)) && (
-        <FollowingPanel user={auth.user} onPlayChallenge={setPlayingChallenge} />
+        <FollowingPanel user={auth.user} onPlayChallenge={setSelectedChallenge} />
       )}
       {quizQuestion?.kind === 'choice' && (
         <FloatingPanel position="center" mobilePosition="bottom-center" priority="high">
@@ -955,6 +1008,18 @@ const showPreviousResult = isCountryGuess || game.questions[game.questionIndex -
           <FloatingPanel position="center" priority="high" className={styles.customChallengePanel}>
             <div className={styles.customChallengeBack}>
               <GameButton type="back" label={gameText.controls.back} onClick={closeCustomChallenge} />
+              <button
+                type="button"
+                role="switch"
+                aria-checked={isQuiz}
+                className={`${styles.quizToggle} ${isQuiz ? styles.quizToggleActive : ''}`}
+                onClick={() => setIsQuiz((value) => !value)}
+              >
+                <span className={styles.switchTrack} aria-hidden="true">
+                  <span className={styles.switchThumb} />
+                </span>
+                {gameText.quiz.toggleLabel}
+              </button>
             </div>
             <p className={styles.customChallengeEyebrow}>{gameText.modes.customChallenge.eyebrow}</p>
             <h1 className={styles.customChallengeTitle}>{gameText.modes.customChallenge.title}</h1>
@@ -1017,8 +1082,8 @@ const showPreviousResult = isCountryGuess || game.questions[game.questionIndex -
             <div className={styles.customChallengeFooter}>
               <GameButton
                 type="start"
-                label={gameText.modes.startAction}
-                disabled={!challengeRegionKind || !challengeGameType}
+                label={creatingQuiz ? gameText.quiz.creating : gameText.modes.startAction}
+                disabled={!challengeRegionKind || !challengeGameType || creatingQuiz}
                 onClick={() => void startCustomChallenge()}
               />
             </div>
@@ -1028,6 +1093,50 @@ const showPreviousResult = isCountryGuess || game.questions[game.questionIndex -
 
       {isAuthOpen && (
         <AuthDialog onClose={() => setIsAuthOpen(false)} onLogin={auth.login} onRegister={auth.register} />
+      )}
+      {selectedChallenge && (
+        <Modal isOpen className={styles.modeChoiceModal}>
+          <p className={styles.customChallengeEyebrow}>{gameText.quiz.choiceEyebrow}</p>
+          <h2 className={styles.modeChoiceTitle}>{selectedChallenge.title}</h2>
+          <p className={styles.customChallengeDescription}>{gameText.quiz.choiceDescription}</p>
+          <div className={styles.modeChoiceActions}>
+            <Card
+              className={styles.customChallengeOption}
+              onClick={() => {
+                setPlayingChallenge(selectedChallenge);
+                setSelectedChallenge(null);
+              }}
+            >
+              <span className={styles.cardTitle}>{gameText.quiz.standardMode}</span>
+              <span className={styles.cardDescription}>{gameText.quiz.standardDescription}</span>
+            </Card>
+            <Card
+              className={styles.customChallengeOption}
+              onClick={() => {
+                if (!creatingQuiz) void startQuizFromChallenge(selectedChallenge);
+              }}
+            >
+              <span className={styles.cardTitle}>
+                {creatingQuiz ? gameText.quiz.creating : gameText.quiz.quizMode}
+              </span>
+              <span className={styles.cardDescription}>{gameText.quiz.quizDescription}</span>
+            </Card>
+          </div>
+          <div className={styles.customChallengeFooter}>
+            <GameButton type="back" label={gameText.controls.back} onClick={() => setSelectedChallenge(null)} />
+          </div>
+        </Modal>
+      )}
+      {quiz && (
+        <Modal isOpen className={styles.modeChoiceModal}>
+          <p className={styles.customChallengeEyebrow}>{gameText.quiz.createdEyebrow}</p>
+          <h2 className={styles.modeChoiceTitle}>{quiz.name}</h2>
+          <p className={styles.customChallengeDescription}>{gameText.quiz.codeLabel}</p>
+          <p className={styles.quizCode}>{quiz.code}</p>
+          <div className={styles.customChallengeFooter}>
+            <GameButton type="back" label={gameText.quiz.close} onClick={() => setQuiz(null)} />
+          </div>
+        </Modal>
       )}
       {playingChallenge && (
         <ChallengePlayer
