@@ -3,71 +3,11 @@ import { and, asc, eq, ne, sql } from "drizzle-orm";
 import { Server } from "socket.io";
 import { db } from "./db/index.js";
 import {
-	geoObjects,
-	guessCountries,
 	quizPlayers,
 	quizQuestions,
 	quizzes,
-	type QuizQuestion,
 } from "./db/schema.js";
-import { LngLat, MAX_POINTS, scoreAnswer } from "./scoring.js";
-import { isAcceptedCountryName } from "./countryGuess.js";
-import { Geometry, Point } from "geojson";
-
-async function evaluateAnswer(question: QuizQuestion, answer: unknown) {
-	if (question.kind === "map") {
-		const coords = (typeof answer === "string" ? JSON.parse(answer) : answer) as Partial<LngLat> | null;
-		if (typeof coords?.lng !== "number" || typeof coords?.lat !== "number") {
-			return { error: "Invalid coordinates" };
-		}
-
-		const [object] = question.geoObjectId
-			? await db
-				.select({ name: geoObjects.name, geometry: geoObjects.geometry })
-				.from(geoObjects)
-				.where(eq(geoObjects.id, question.geoObjectId))
-			: [];
-
-		const geometry: Geometry | null =
-			object?.geometry ??
-			(question.targetLng !== null && question.targetLat !== null
-				? ({ type: "Point", coordinates: [question.targetLng, question.targetLat] } satisfies Point)
-				: null);
-
-		if (!geometry) return { error: "Question has no target location" };
-
-		const score = scoreAnswer({ lng: coords.lng, lat: coords.lat }, geometry);
-		return {
-			is_correct: score.correctness === "yes",
-			...score,
-			correctAnswer: score.nearestPoint,
-			geometry,
-			locationName: object?.name ?? "Lokacija",
-		};
-	}
-
-	const text = String(answer ?? "");
-	let is_correct = false;
-	let correctAnswer = question.answer;
-
-	if (question.kind === "choice") {
-		is_correct = text === question.answer;
-	} else {
-		const [country] = question.kind === "name" && question.countryId !== null
-				? await db
-					.select({ name: guessCountries.name, aliases: guessCountries.aliases })
-					.from(guessCountries)
-					.where(eq(guessCountries.id, question.countryId))
-				: [];
-
-		const accepted = country ? [country.name, ...country.aliases] : question.acceptedAnswers?.length ? question.acceptedAnswers : question.answer ? [question.answer] : [];
-
-		correctAnswer = country?.name ?? question.answer ?? accepted[0] ?? null;
-		is_correct = isAcceptedCountryName(text, accepted);
-	}
-
-	return { is_correct, points: is_correct ? MAX_POINTS : 0, correctAnswer };
-}
+import { evaluateQuizAnswer } from "./quizAnswer.js";
 
 export function initializeSockets(server: http.Server): Server {
 	const io = new Server(server, { cors: { origin: "*" } });
@@ -207,7 +147,7 @@ export function initializeSockets(server: http.Server): Server {
 					return ack?.({ success: false, error: "You have already tried answering this question" });
 				}
 
-				const evaluated = await evaluateAnswer(question, answer);
+				const evaluated = await evaluateQuizAnswer(question, answer);
 				if ("error" in evaluated) {
 					return ack?.({ success: false, error: evaluated.error });
 				}
