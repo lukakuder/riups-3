@@ -5,19 +5,15 @@ import { db } from "./db/index.js";
 import { geoObjects, guessCountries, type QuizQuestion } from "./db/schema.js";
 import { type LngLat, MAX_POINTS, scoreAnswer } from "./scoring.js";
 
-export const MIN_TIME_FACTOR = 0.5;
+const BASE_POINTS_RATIO = 0.5;
+const SPEED_BONUS_RATIO = 0.5;
 
 export function applyTimeDecay(basePoints: number, elapsedMs: number, availableTimeSeconds: number): number {
-	if (basePoints <= 0) return 0;
-
 	const totalMs = availableTimeSeconds * 1000;
-	if (totalMs <= 0) return Math.round(basePoints);
+	const remaining = Math.min(1, Math.max(0, totalMs - elapsedMs) / totalMs);
+	const multiplier = BASE_POINTS_RATIO + SPEED_BONUS_RATIO * remaining;
 
-	const clampedElapsed = Math.min(Math.max(elapsedMs, 0), totalMs);
-	const remainingRatio = 1 - clampedElapsed / totalMs;
-	const timeFactor = MIN_TIME_FACTOR + (1 - MIN_TIME_FACTOR) * remainingRatio;
-
-	return Math.round(basePoints * timeFactor);
+	return Math.round(basePoints * multiplier);
 }
 
 function scoreTextAnswer(isCorrect: boolean, correctAnswer: string | null) {
