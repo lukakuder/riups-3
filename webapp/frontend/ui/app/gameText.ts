@@ -137,8 +137,20 @@ export const gameText = {
   textAnswer: {
     placeholder: 'Vpiši odgovor',
   },
-    quiz: {
+  quiz: {
     testButton: 'Test: kviz',
+    toggleLabel: 'Kviz v živo',
+    choiceEyebrow: 'IZBERI NAČIN IGRANJA',
+    choiceDescription: 'Kako želiš zagnati ta izziv?',
+    standardMode: 'Navadni način',
+    standardDescription: 'Igraj samostojno v svojem tempu.',
+    quizMode: 'Kviz v živo',
+    quizDescription: 'Ustvari sobo s kodo za igranje v živo.',
+    creating: 'Ustvarjanje kviza …',
+    createdEyebrow: 'KVIZ JE PRIPRAVLJEN',
+    codeLabel: 'Koda sobe',
+    close: 'Zapri',
+    createError: (error: string) => `Kviza ni bilo mogoče ustvariti. ${error}`,
   },
   errors: {
     unknown: 'Prišlo je do napake. Poskusi znova.',

@@ -119,6 +119,11 @@ export async function startGame(io: Server, id: string) {
 
             await waitForQuestion(room, question.availableTime * 1000);
 
+            await db
+                .update(quizzes)
+                .set({ activeQuestion: -1 })
+                .where(eq(quizzes.id, id));
+
             const players = await db
                 .select({ name: quizPlayers.name, score: quizPlayers.score })
                 .from(quizPlayers)
@@ -129,14 +134,7 @@ export async function startGame(io: Server, id: string) {
                 leaderboard: toLeaderboard(players),
             });
 
-            await sleep(LEADERBOARD_DELAY_MS);
-
-            await db
-                .update(quizzes)
-                .set({ activeQuestion: -1 })
-                .where(eq(quizzes.id, id));
-
-            await sleep(TRANSITION_DELAY_MS);
+            await sleep(LEADERBOARD_DELAY_MS + TRANSITION_DELAY_MS);
         }
 
         const [finishedQuiz] = await db
