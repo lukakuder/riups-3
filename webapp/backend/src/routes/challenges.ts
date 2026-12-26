@@ -1,4 +1,4 @@
-import { and, count, eq, ilike, inArray, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import { Router } from "express";
 import type { Geometry, Point } from "geojson";
 import { requireAuth } from "../auth.js";
@@ -9,6 +9,7 @@ import {
   challengeQuestionAcceptedAnswers,
   challengeQuestionOptions,
   challengeQuestions,
+  challengeResults,
   challenges,
   follows,
   geoObjectCategories,
@@ -16,17 +17,20 @@ import {
   guessCountries,
   presetCategories,
   presets,
+  users,
   QUESTION_KINDS,
   type QuestionKind,
 } from "../db/schema.js";
 import { pointInArea } from "../geometry.js";
-import { scoreAnswer, type LngLat } from "../scoring.js";
+import { applyTimeDecay } from "../quizAnswer.js";
+import { MAX_POINTS, scoreAnswer, type LngLat } from "../scoring.js";
 import { buildChallenge } from "./challenges/index.js";
 import type { Filter } from "./challenges/types.js";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_QUESTIONS = 100;
 const MAX_OPTIONS = 10;
+const QUESTION_TIME_SECONDS = 30;
 
 type MapClickInput = {
   type: "map_click";
@@ -267,6 +271,25 @@ const insertQuestions = async (
   }
 };
 
+const loadLeaderboard = async (challengeId: string) => {
+  const best = db
+    .selectDistinctOn([challengeResults.userId], {
+      userId: challengeResults.userId,
+      score: challengeResults.score,
+      solvedAt: challengeResults.solvedAt,
+    })
+    .from(challengeResults)
+    .where(eq(challengeResults.challengeId, challengeId))
+    .orderBy(challengeResults.userId, desc(challengeResults.score), challengeResults.solvedAt)
+    .as("best");
+
+  return db
+    .select({ userId: best.userId, username: users.username, score: best.score, solvedAt: best.solvedAt })
+    .from(best)
+    .innerJoin(users, eq(users.id, best.userId))
+    .orderBy(desc(best.score), best.solvedAt);
+};
+
 const loadChallenge = async (challengeId: string, ownerId: string) => {
   const [challenge] = await db
     .select()
@@ -289,24 +312,25 @@ const loadChallenge = async (challengeId: string, ownerId: string) => {
   ];
   const [options, acceptedAnswers] = questionIds.length
     ? await Promise.all([
-        db.select().from(challengeQuestionOptions).where(inArray(challengeQuestionOptions.questionId, questionIds)).orderBy(challengeQuestionOptions.position),
-        db
-          .select()
-          .from(challengeQuestionAcceptedAnswers)
-          .where(inArray(challengeQuestionAcceptedAnswers.questionId, questionIds))
-          .orderBy(challengeQuestionAcceptedAnswers.position),
-      ])
+      db.select().from(challengeQuestionOptions).where(inArray(challengeQuestionOptions.questionId, questionIds)).orderBy(challengeQuestionOptions.position),
+      db
+        .select()
+        .from(challengeQuestionAcceptedAnswers)
+        .where(inArray(challengeQuestionAcceptedAnswers.questionId, questionIds))
+        .orderBy(challengeQuestionAcceptedAnswers.position),
+    ])
     : [[], []];
   const geoObjectNames = geoObjectIds.length
     ? await db
-        .select({ id: geoObjects.id, name: geoObjects.name })
-        .from(geoObjects)
-        .where(inArray(geoObjects.id, geoObjectIds))
+      .select({ id: geoObjects.id, name: geoObjects.name })
+      .from(geoObjects)
+      .where(inArray(geoObjects.id, geoObjectIds))
     : [];
   const nameByGeoObjectId = new Map(geoObjectNames.map(({ id, name }) => [id, name]));
 
   return {
     ...challenge,
+    leaderboard: await loadLeaderboard(challengeId),
     questions: questions.map((question) => ({
       id: question.id,
       position: question.position,
@@ -366,6 +390,82 @@ const isLngLat = (value: unknown): value is LngLat => {
     Number.isFinite(value.lat) &&
     Math.abs(value.lat) <= 90
   );
+};
+
+type SubmittedAnswer = { questionId: string; answer: string | LngLat; elapsedMs: number };
+
+const parseAnswers = (body: unknown): SubmittedAnswer[] | null => {
+  if (!isRecord(body) || !Array.isArray(body.answers) || body.answers.length > MAX_QUESTIONS) return null;
+  const answers: SubmittedAnswer[] = [];
+  for (const item of body.answers) {
+    if (!isRecord(item) || typeof item.questionId !== "string") return null;
+    if (typeof item.answer !== "string" && !isLngLat(item.answer)) return null;
+    if (typeof item.elapsedMs !== "number" || !Number.isFinite(item.elapsedMs) || item.elapsedMs < 0) return null;
+    answers.push({ questionId: item.questionId, answer: item.answer, elapsedMs: item.elapsedMs });
+  }
+  return answers;
+};
+
+const scoreChallenge = async (challengeId: string, answers: SubmittedAnswer[]): Promise<number | null> => {
+  const questions = await db
+    .select({
+      id: challengeQuestions.id,
+      type: challengeQuestions.type,
+      targetLng: challengeQuestions.targetLng,
+      targetLat: challengeQuestions.targetLat,
+      targetGeometry: geoObjects.geometry,
+    })
+    .from(challengeQuestions)
+    .leftJoin(geoObjects, eq(challengeQuestions.targetGeoObjectId, geoObjects.id))
+    .where(eq(challengeQuestions.challengeId, challengeId));
+
+  const answerByQuestion = new Map(answers.map((item) => [item.questionId, item]));
+  if (!questions.length || answers.length !== questions.length || answerByQuestion.size !== questions.length) {
+    return null;
+  }
+
+  const questionIds = questions.map(({ id }) => id);
+  const [correctOptions, acceptedAnswers] = await Promise.all([
+    db
+      .select({ questionId: challengeQuestionOptions.questionId, value: challengeQuestionOptions.value })
+      .from(challengeQuestionOptions)
+      .where(and(inArray(challengeQuestionOptions.questionId, questionIds), eq(challengeQuestionOptions.isCorrect, true))),
+    db
+      .select({
+        questionId: challengeQuestionAcceptedAnswers.questionId,
+        value: challengeQuestionAcceptedAnswers.value,
+      })
+      .from(challengeQuestionAcceptedAnswers)
+      .where(inArray(challengeQuestionAcceptedAnswers.questionId, questionIds)),
+  ]);
+
+  let score = 0;
+  for (const question of questions) {
+    const submitted = answerByQuestion.get(question.id);
+    if (!submitted) return null;
+    const { answer, elapsedMs } = submitted;
+
+    if (question.type === "map_click") {
+      if (typeof answer === "string") return null;
+      const geometry: Geometry = question.targetGeometry ?? {
+        type: "Point",
+        coordinates: [question.targetLng!, question.targetLat!],
+      };
+      score += applyTimeDecay(scoreAnswer(answer, geometry).points, elapsedMs, QUESTION_TIME_SECONDS);
+      continue;
+    }
+
+    if (typeof answer !== "string") return null;
+    const isCorrect =
+      question.type === "choice"
+        ? correctOptions.some(({ questionId, value }) => questionId === question.id && value === answer)
+        : isAcceptedCountryName(
+          answer,
+          acceptedAnswers.filter(({ questionId }) => questionId === question.id).map(({ value }) => value),
+        );
+    if (isCorrect) score += applyTimeDecay(MAX_POINTS, elapsedMs, QUESTION_TIME_SECONDS);
+  }
+  return score;
 };
 
 const readRouteId = (value: string | string[] | undefined) =>
@@ -612,13 +712,14 @@ challengesRouter.get("/:challengeId/play", async (req, res) => {
   const questionIds = questions.map(({ id }) => id);
   const options = questionIds.length
     ? await db
-        .select({ questionId: challengeQuestionOptions.questionId, value: challengeQuestionOptions.value })
-        .from(challengeQuestionOptions)
-        .where(inArray(challengeQuestionOptions.questionId, questionIds))
-        .orderBy(challengeQuestionOptions.position)
+      .select({ questionId: challengeQuestionOptions.questionId, value: challengeQuestionOptions.value })
+      .from(challengeQuestionOptions)
+      .where(inArray(challengeQuestionOptions.questionId, questionIds))
+      .orderBy(challengeQuestionOptions.position)
     : [];
   res.json({
     id: challengeId,
+    leaderboard: await loadLeaderboard(challengeId),
     questions: questions.map((question) => ({
       id: question.id,
       position: question.position,
@@ -668,9 +769,9 @@ challengesRouter.post("/:challengeId/questions/:questionId/answer", async (req, 
     }
     const [targetObject] = question.targetGeoObjectId
       ? await db
-          .select({ name: geoObjects.name, geometry: geoObjects.geometry })
-          .from(geoObjects)
-          .where(eq(geoObjects.id, question.targetGeoObjectId))
+        .select({ name: geoObjects.name, geometry: geoObjects.geometry })
+        .from(geoObjects)
+        .where(eq(geoObjects.id, question.targetGeoObjectId))
       : [];
     const geometry: Geometry = targetObject?.geometry ?? ({
       type: "Point",
@@ -723,6 +824,30 @@ challengesRouter.get("/:challengeId", async (req, res) => {
     return;
   }
   res.json(challenge);
+});
+
+challengesRouter.post("/:challengeId/results", async (req, res) => {
+  const challengeId = readRouteId(req.params.challengeId);
+  if (!challengeId || !(await getAccessibleChallenge(challengeId, res.locals.userId))) {
+    res.status(404).json({ error: "Izziv ne obstaja" });
+    return;
+  }
+  const answers = parseAnswers(req.body);
+  if (!answers) {
+    res.status(400).json({ error: "Telo zahteve mora vsebovati seznam answers z questionId in answer" });
+    return;
+  }
+  const score = await scoreChallenge(challengeId, answers);
+  if (score === null) {
+    res.status(400).json({ error: "Odgovori se ne ujemajo z vprašanji izziva" });
+    return;
+  }
+
+  const [result] = await db
+    .insert(challengeResults)
+    .values({ challengeId, userId: res.locals.userId, score })
+    .returning({ id: challengeResults.id, score: challengeResults.score, solvedAt: challengeResults.solvedAt });
+  res.status(201).json(result);
 });
 
 challengesRouter.patch("/:challengeId/visibility", async (req, res) => {

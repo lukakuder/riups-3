@@ -254,3 +254,16 @@ export const answerChallengeQuestion = async (
   }
   throw new TypeError('Invalid challenge answer returned by the API');
 };
+
+export type SubmittedChallengeAnswer = { questionId: string; answer: string | LngLat; elapsedMs: number };
+
+export const saveChallengeResult = async (
+  challengeId: string,
+  answers: SubmittedChallengeAnswer[],
+): Promise<void> => {
+  await requestJson(`/challenges/${encodeURIComponent(challengeId)}/results`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ answers }),
+  });
+};
