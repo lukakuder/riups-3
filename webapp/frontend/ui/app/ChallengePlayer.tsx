@@ -20,8 +20,10 @@ import type { LngLat } from '@/api/types';
 import {
   answerChallengeQuestion,
   getChallengeForPlay,
+  saveChallengeResult,
   type ChallengePlay,
   type MapChallengeAnswer,
+  type SubmittedChallengeAnswer,
   type TextChallengeAnswer,
 } from '@/api/challengesService';
 import { useGeoLayer } from '@/stores/geoJsonDataStore';
@@ -87,6 +89,7 @@ function ChallengePlayer({ challengeId, title, onExit }: ChallengePlayerProps) {
   const mapRef = useRef<WorldMapRefHandle>(null);
   const selectedMarker = useRef<Marker | null>(null);
   const isSubmitting = useRef(false);
+  const givenAnswers = useRef<SubmittedChallengeAnswer[]>([]);
   const [challenge, setChallenge] = useState<ChallengePlay | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -180,6 +183,7 @@ function ChallengePlayer({ challengeId, title, onExit }: ChallengePlayerProps) {
         if (textAnswer.isCorrect) setCorrectCount((count) => count + 1);
         setSubmittedAnswer({ kind: 'text', result: textAnswer });
       }
+      givenAnswers.current.push({ questionId: question.id, answer });
     } catch (answerError) {
       setError(errorMessage(answerError));
     } finally {
@@ -196,6 +200,9 @@ function ChallengePlayer({ challengeId, title, onExit }: ChallengePlayerProps) {
     setError(null);
     if (questionIndex + 1 >= challenge.questions.length) {
       setIsComplete(true);
+      saveChallengeResult(challenge.id, givenAnswers.current).catch((saveError: unknown) => {
+        setError(errorMessage(saveError));
+      });
       return;
     }
     setQuestionIndex((index) => index + 1);
@@ -203,6 +210,7 @@ function ChallengePlayer({ challengeId, title, onExit }: ChallengePlayerProps) {
 
   const replay = () => {
     clearMap();
+    givenAnswers.current = [];
     setQuestionIndex(0);
     setSelectedCoordinates(null);
     setSubmittedAnswer(null);
@@ -254,7 +262,8 @@ function ChallengePlayer({ challengeId, title, onExit }: ChallengePlayerProps) {
           <span className={styles.completionIcon} aria-hidden="true">✓</span>
           <p className={styles.eyebrow}>{gameText.challengePlayer.completionTitle}</p>
           <h2>{gameText.challengePlayer.completionMessage(correctCount, challenge?.questions.length ?? 0)}</h2>
-          <div className={styles.completionActions}>
+          {error && <p className={styles.error} role="alert">{error}</p>}
+            <div className={styles.completionActions}>
             <button type="button" className={styles.exit} onClick={replay}>
               {gameText.challengePlayer.replay}
             </button>

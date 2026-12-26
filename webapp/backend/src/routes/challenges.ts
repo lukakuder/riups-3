@@ -1,4 +1,4 @@
-import { and, count, eq, ilike, inArray, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import { Router } from "express";
 import type { Geometry, Point } from "geojson";
 import { requireAuth } from "../auth.js";
@@ -17,6 +17,7 @@ import {
   guessCountries,
   presetCategories,
   presets,
+  users,
   QUESTION_KINDS,
   type QuestionKind,
 } from "../db/schema.js";
@@ -268,6 +269,25 @@ const insertQuestions = async (
   }
 };
 
+const loadLeaderboard = async (challengeId: string) => {
+  const best = db
+    .selectDistinctOn([challengeResults.userId], {
+      userId: challengeResults.userId,
+      score: challengeResults.score,
+      solvedAt: challengeResults.solvedAt,
+    })
+    .from(challengeResults)
+    .where(eq(challengeResults.challengeId, challengeId))
+    .orderBy(challengeResults.userId, desc(challengeResults.score), challengeResults.solvedAt)
+    .as("best");
+
+  return db
+    .select({ userId: best.userId, username: users.username, score: best.score, solvedAt: best.solvedAt })
+    .from(best)
+    .innerJoin(users, eq(users.id, best.userId))
+    .orderBy(desc(best.score), best.solvedAt);
+};
+
 const loadChallenge = async (challengeId: string, ownerId: string) => {
   const [challenge] = await db
     .select()
@@ -308,6 +328,7 @@ const loadChallenge = async (challengeId: string, ownerId: string) => {
 
   return {
     ...challenge,
+    leaderboard: await loadLeaderboard(challengeId),
     questions: questions.map((question) => ({
       id: question.id,
       position: question.position,
@@ -694,6 +715,7 @@ challengesRouter.get("/:challengeId/play", async (req, res) => {
     : [];
   res.json({
     id: challengeId,
+    leaderboard: await loadLeaderboard(challengeId),
     questions: questions.map((question) => ({
       id: question.id,
       position: question.position,
@@ -784,6 +806,20 @@ challengesRouter.post("/:challengeId/questions/:questionId/answer", async (req, 
     isCorrect: isAcceptedCountryName(req.body.answer, accepted.map(({ value }) => value)),
     correctAnswer: accepted[0].value,
   });
+});
+
+challengesRouter.get("/:challengeId", async (req, res) => {
+  const challengeId = readRouteId(req.params.challengeId);
+  if (!challengeId) {
+    res.status(404).json({ error: "Izziv ne obstaja" });
+    return;
+  }
+  const challenge = await loadChallenge(challengeId, res.locals.userId);
+  if (!challenge) {
+    res.status(404).json({ error: "Izziv ne obstaja" });
+    return;
+  }
+  res.json(challenge);
 });
 
 challengesRouter.post("/:challengeId/results", async (req, res) => {
