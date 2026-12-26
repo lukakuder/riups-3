@@ -90,6 +90,7 @@ function ChallengePlayer({ challengeId, title, onExit }: ChallengePlayerProps) {
   const selectedMarker = useRef<Marker | null>(null);
   const isSubmitting = useRef(false);
   const givenAnswers = useRef<SubmittedChallengeAnswer[]>([]);
+  const questionShownAt = useRef(0);
   const [challenge, setChallenge] = useState<ChallengePlay | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -121,6 +122,10 @@ function ChallengePlayer({ challengeId, title, onExit }: ChallengePlayerProps) {
   }, [challengeId]);
 
   const question = challenge?.questions[questionIndex];
+
+  useEffect(() => {
+    questionShownAt.current = Date.now();
+  }, [question?.id, isComplete, mapStatus]);
 
   useEffect(() => {
     const mapContext = question?.mapContext;
@@ -159,6 +164,7 @@ function ChallengePlayer({ challengeId, title, onExit }: ChallengePlayerProps) {
   const submitAnswer = async (answer: string | LngLat) => {
     if (!challenge || !question || submittedAnswer || isSubmitting.current || isPaused) return;
     isSubmitting.current = true;
+    const elapsedMs = Date.now() - questionShownAt.current;
     setError(null);
     try {
       const result = await answerChallengeQuestion(challenge.id, question.id, answer);
@@ -183,7 +189,7 @@ function ChallengePlayer({ challengeId, title, onExit }: ChallengePlayerProps) {
         if (textAnswer.isCorrect) setCorrectCount((count) => count + 1);
         setSubmittedAnswer({ kind: 'text', result: textAnswer });
       }
-      givenAnswers.current.push({ questionId: question.id, answer });
+      givenAnswers.current.push({ questionId: question.id, answer, elapsedMs });
     } catch (answerError) {
       setError(errorMessage(answerError));
     } finally {

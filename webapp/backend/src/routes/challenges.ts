@@ -22,6 +22,7 @@ import {
   type QuestionKind,
 } from "../db/schema.js";
 import { pointInArea } from "../geometry.js";
+import { applyTimeDecay } from "../quizAnswer.js";
 import { MAX_POINTS, scoreAnswer, type LngLat } from "../scoring.js";
 import { buildChallenge } from "./challenges/index.js";
 import type { Filter } from "./challenges/types.js";
@@ -29,6 +30,7 @@ import type { Filter } from "./challenges/types.js";
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_QUESTIONS = 100;
 const MAX_OPTIONS = 10;
+const QUESTION_TIME_SECONDS = 30;
 
 type MapClickInput = {
   type: "map_click";
@@ -310,19 +312,19 @@ const loadChallenge = async (challengeId: string, ownerId: string) => {
   ];
   const [options, acceptedAnswers] = questionIds.length
     ? await Promise.all([
-        db.select().from(challengeQuestionOptions).where(inArray(challengeQuestionOptions.questionId, questionIds)).orderBy(challengeQuestionOptions.position),
-        db
-          .select()
-          .from(challengeQuestionAcceptedAnswers)
-          .where(inArray(challengeQuestionAcceptedAnswers.questionId, questionIds))
-          .orderBy(challengeQuestionAcceptedAnswers.position),
-      ])
+      db.select().from(challengeQuestionOptions).where(inArray(challengeQuestionOptions.questionId, questionIds)).orderBy(challengeQuestionOptions.position),
+      db
+        .select()
+        .from(challengeQuestionAcceptedAnswers)
+        .where(inArray(challengeQuestionAcceptedAnswers.questionId, questionIds))
+        .orderBy(challengeQuestionAcceptedAnswers.position),
+    ])
     : [[], []];
   const geoObjectNames = geoObjectIds.length
     ? await db
-        .select({ id: geoObjects.id, name: geoObjects.name })
-        .from(geoObjects)
-        .where(inArray(geoObjects.id, geoObjectIds))
+      .select({ id: geoObjects.id, name: geoObjects.name })
+      .from(geoObjects)
+      .where(inArray(geoObjects.id, geoObjectIds))
     : [];
   const nameByGeoObjectId = new Map(geoObjectNames.map(({ id, name }) => [id, name]));
 
@@ -390,7 +392,7 @@ const isLngLat = (value: unknown): value is LngLat => {
   );
 };
 
-type SubmittedAnswer = { questionId: string; answer: string | LngLat };
+type SubmittedAnswer = { questionId: string; answer: string | LngLat; elapsedMs: number };
 
 const parseAnswers = (body: unknown): SubmittedAnswer[] | null => {
   if (!isRecord(body) || !Array.isArray(body.answers) || body.answers.length > MAX_QUESTIONS) return null;
@@ -398,7 +400,8 @@ const parseAnswers = (body: unknown): SubmittedAnswer[] | null => {
   for (const item of body.answers) {
     if (!isRecord(item) || typeof item.questionId !== "string") return null;
     if (typeof item.answer !== "string" && !isLngLat(item.answer)) return null;
-    answers.push({ questionId: item.questionId, answer: item.answer });
+    if (typeof item.elapsedMs !== "number" || !Number.isFinite(item.elapsedMs) || item.elapsedMs < 0) return null;
+    answers.push({ questionId: item.questionId, answer: item.answer, elapsedMs: item.elapsedMs });
   }
   return answers;
 };
@@ -416,7 +419,7 @@ const scoreChallenge = async (challengeId: string, answers: SubmittedAnswer[]): 
     .leftJoin(geoObjects, eq(challengeQuestions.targetGeoObjectId, geoObjects.id))
     .where(eq(challengeQuestions.challengeId, challengeId));
 
-  const answerByQuestion = new Map(answers.map(({ questionId, answer }) => [questionId, answer]));
+  const answerByQuestion = new Map(answers.map((item) => [item.questionId, item]));
   if (!questions.length || answers.length !== questions.length || answerByQuestion.size !== questions.length) {
     return null;
   }
@@ -438,8 +441,9 @@ const scoreChallenge = async (challengeId: string, answers: SubmittedAnswer[]): 
 
   let score = 0;
   for (const question of questions) {
-    const answer = answerByQuestion.get(question.id);
-    if (answer === undefined) return null;
+    const submitted = answerByQuestion.get(question.id);
+    if (!submitted) return null;
+    const { answer, elapsedMs } = submitted;
 
     if (question.type === "map_click") {
       if (typeof answer === "string") return null;
@@ -447,7 +451,7 @@ const scoreChallenge = async (challengeId: string, answers: SubmittedAnswer[]): 
         type: "Point",
         coordinates: [question.targetLng!, question.targetLat!],
       };
-      score += scoreAnswer(answer, geometry).points;
+      score += applyTimeDecay(scoreAnswer(answer, geometry).points, elapsedMs, QUESTION_TIME_SECONDS);
       continue;
     }
 
@@ -456,10 +460,10 @@ const scoreChallenge = async (challengeId: string, answers: SubmittedAnswer[]): 
       question.type === "choice"
         ? correctOptions.some(({ questionId, value }) => questionId === question.id && value === answer)
         : isAcceptedCountryName(
-            answer,
-            acceptedAnswers.filter(({ questionId }) => questionId === question.id).map(({ value }) => value),
-          );
-    if (isCorrect) score += MAX_POINTS;
+          answer,
+          acceptedAnswers.filter(({ questionId }) => questionId === question.id).map(({ value }) => value),
+        );
+    if (isCorrect) score += applyTimeDecay(MAX_POINTS, elapsedMs, QUESTION_TIME_SECONDS);
   }
   return score;
 };
@@ -708,10 +712,10 @@ challengesRouter.get("/:challengeId/play", async (req, res) => {
   const questionIds = questions.map(({ id }) => id);
   const options = questionIds.length
     ? await db
-        .select({ questionId: challengeQuestionOptions.questionId, value: challengeQuestionOptions.value })
-        .from(challengeQuestionOptions)
-        .where(inArray(challengeQuestionOptions.questionId, questionIds))
-        .orderBy(challengeQuestionOptions.position)
+      .select({ questionId: challengeQuestionOptions.questionId, value: challengeQuestionOptions.value })
+      .from(challengeQuestionOptions)
+      .where(inArray(challengeQuestionOptions.questionId, questionIds))
+      .orderBy(challengeQuestionOptions.position)
     : [];
   res.json({
     id: challengeId,
@@ -765,9 +769,9 @@ challengesRouter.post("/:challengeId/questions/:questionId/answer", async (req, 
     }
     const [targetObject] = question.targetGeoObjectId
       ? await db
-          .select({ name: geoObjects.name, geometry: geoObjects.geometry })
-          .from(geoObjects)
-          .where(eq(geoObjects.id, question.targetGeoObjectId))
+        .select({ name: geoObjects.name, geometry: geoObjects.geometry })
+        .from(geoObjects)
+        .where(eq(geoObjects.id, question.targetGeoObjectId))
       : [];
     const geometry: Geometry = targetObject?.geometry ?? ({
       type: "Point",
