@@ -5,6 +5,7 @@ import {
   CardsModal,
   FloatingPanel,
   GameButton,
+  Leaderboards,
   MultipleChoicePanel,
   PlayerScore,
   QuestionPanel,
@@ -21,6 +22,7 @@ import {
   answerChallengeQuestion,
   getChallengeForPlay,
   saveChallengeResult,
+  type ChallengeLeaderboardEntry,
   type ChallengePlay,
   type MapChallengeAnswer,
   type SubmittedChallengeAnswer,
@@ -101,6 +103,7 @@ function ChallengePlayer({ challengeId, title, onExit }: ChallengePlayerProps) {
   const [mapFeedback, setMapFeedback] = useState<QuestionFeedback>();
   const [correctCount, setCorrectCount] = useState(0);
   const [isComplete, setIsComplete] = useState(false);
+  const [leaderboard, setLeaderboard] = useState<ChallengeLeaderboardEntry[] | null>(null);
   const [isPaused, setIsPaused] = useState(false);
   const [isMapLoaded, setIsMapLoaded] = useState(false);
 
@@ -197,6 +200,23 @@ function ChallengePlayer({ challengeId, title, onExit }: ChallengePlayerProps) {
     }
   };
 
+  const finishChallenge = async (finishedChallengeId: string) => {
+    setLeaderboard(null);
+    setIsComplete(true);
+    try {
+      await saveChallengeResult(finishedChallengeId, givenAnswers.current);
+    } catch (saveError) {
+      setError(errorMessage(saveError));
+    }
+    try {
+      const updated = await getChallengeForPlay(finishedChallengeId);
+      setLeaderboard(updated.leaderboard);
+    } catch (leaderboardError) {
+      setLeaderboard([]);
+      setError(errorMessage(leaderboardError));
+    }
+  };
+
   const nextQuestion = () => {
     if (!challenge || !submittedAnswer || isPaused) return;
     clearMap();
@@ -205,10 +225,7 @@ function ChallengePlayer({ challengeId, title, onExit }: ChallengePlayerProps) {
     setMapFeedback(undefined);
     setError(null);
     if (questionIndex + 1 >= challenge.questions.length) {
-      setIsComplete(true);
-      saveChallengeResult(challenge.id, givenAnswers.current).catch((saveError: unknown) => {
-        setError(errorMessage(saveError));
-      });
+      void finishChallenge(challenge.id);
       return;
     }
     setQuestionIndex((index) => index + 1);
@@ -241,10 +258,12 @@ function ChallengePlayer({ challengeId, title, onExit }: ChallengePlayerProps) {
           />
         )}
       </div>
-      {challenge && !isComplete && (
+      {challenge && (
         <FloatingPanel position="top-left" priority="high" className={styles.gameControls}>
           <span className={styles.activeMode}>{title}</span>
-          <GameButton type="pause" label={gameText.controls.pause} hover onClick={() => setIsPaused(true)} />
+          {!isComplete && (
+            <GameButton type="pause" label={gameText.controls.pause} hover onClick={() => setIsPaused(true)} />
+          )}
           <GameButton type="stop" label={gameText.controls.stop} hover onClick={onExit} />
         </FloatingPanel>
       )}
@@ -264,12 +283,29 @@ function ChallengePlayer({ challengeId, title, onExit }: ChallengePlayerProps) {
           <button type="button" className={styles.exit} onClick={onExit}>{gameText.profile.backLabel}</button>
         </div>
       ) : isComplete ? (
-        <div className={styles.completion} role="status">
-          <span className={styles.completionIcon} aria-hidden="true">✓</span>
-          <p className={styles.eyebrow}>{gameText.challengePlayer.completionTitle}</p>
-          <h2>{gameText.challengePlayer.completionMessage(correctCount, challenge?.questions.length ?? 0)}</h2>
+        <Leaderboards
+          entries={(leaderboard ?? []).map(({ username, score }, index) => ({
+            name: username,
+            score,
+            rank: index + 1,
+          }))}
+          currentPlayerName={currentPlayer}
+          content={{
+            eyebrow: gameText.challengePlayer.leaderboardEyebrow,
+            title: gameText.leaderboard.title,
+            subtitle: title,
+            youLabel: gameText.leaderboard.youLabel,
+            pointsLabel: gameText.leaderboard.pointsLabel,
+            emptyState: gameText.leaderboard.emptyState,
+          }}
+          isLoading={leaderboard === null}
+          loadingLabel={gameText.leaderboard.loadingState}
+        >
+          <span role="status">
+            {gameText.challengePlayer.completionMessage(correctCount, challenge?.questions.length ?? 0)}
+          </span>
           {error && <p className={styles.error} role="alert">{error}</p>}
-            <div className={styles.completionActions}>
+          <div className={styles.completionActions}>
             <button type="button" className={styles.exit} onClick={replay}>
               {gameText.challengePlayer.replay}
             </button>
@@ -277,7 +313,7 @@ function ChallengePlayer({ challengeId, title, onExit }: ChallengePlayerProps) {
               {gameText.challengePlayer.backToChallenges}
             </button>
           </div>
-        </div>
+        </Leaderboards>
       ) : question ? (
         <>
           <FloatingPanel

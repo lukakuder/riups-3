@@ -290,6 +290,7 @@ export const gameText = {
     backToChallenges: 'Nazaj na izzive',
     hintLabel: 'Namig',
     contextLabel: 'Poglej na zemljevidu',
+    leaderboardEyebrow: 'IZZIV JE KONČAN',
   },
   challengeCreator: {
     intro: 'Sestavi vprašanja in določi, kako bodo nanje odgovarjali.',

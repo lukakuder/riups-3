@@ -22,6 +22,8 @@ const Leaderboards = ({
   onTabChange,
   isLoading = false,
   loadingLabel = 'Loading leaderboard…',
+  children,
+  size = 'normal',
 }: LeaderboardsProps) => {
   const panelId = useId();
   const hasTabs = tabs !== undefined && tabs.length > 0;
@@ -30,8 +32,8 @@ const Leaderboards = ({
     : -1;
 
   return (
-    <FloatingPanel position="top-right" mobilePosition="bottom-right" size="wide">
-      <section className={styles.leaderboard}>
+    <FloatingPanel position="center">
+      <section className={size === 'large' ? `${styles.leaderboard} ${styles.large}` : styles.leaderboard}>
         <LeaderboardHeader
           eyebrow={content.eyebrow}
           title={content.title}
@@ -66,6 +68,7 @@ const Leaderboards = ({
             loadingLabel={loadingLabel}
           />
         </div>
+        {children && <div className={styles.actions}>{children}</div>}
       </section>
     </FloatingPanel>
   );

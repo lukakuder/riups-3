@@ -53,8 +53,16 @@ export type ChallengePlayQuestion = {
   options: string[];
 };
 
+export type ChallengeLeaderboardEntry = {
+  userId: string;
+  username: string;
+  score: number;
+  solvedAt: string;
+};
+
 export type ChallengePlay = {
   id: string;
+  leaderboard: ChallengeLeaderboardEntry[];
   questions: ChallengePlayQuestion[];
 };
 
@@ -156,9 +164,22 @@ export const getChallenge = async (challengeId: string): Promise<Challenge> => {
   return { ...data, questions: data.questions.map(parseChallengeQuestion) } as Challenge;
 };
 
+const parseLeaderboardEntry = (value: unknown): ChallengeLeaderboardEntry => {
+  if (
+    !isRecord(value) ||
+    !isString(value.userId) ||
+    !isString(value.username) ||
+    typeof value.score !== 'number' ||
+    !isString(value.solvedAt)
+  ) {
+    throw new TypeError('Invalid leaderboard entry returned by the API');
+  }
+  return value as ChallengeLeaderboardEntry;
+};
+
 export const getChallengeForPlay = async (challengeId: string): Promise<ChallengePlay> => {
   const data = await requestJson(`/challenges/${encodeURIComponent(challengeId)}/play`);
-  if (!isRecord(data) || !isString(data.id) || !Array.isArray(data.questions)) {
+    if (!isRecord(data) || !isString(data.id) || !Array.isArray(data.questions) || !Array.isArray(data.leaderboard)) {
     throw new TypeError('Invalid playable challenge returned by the API');
   }
   const questions = data.questions.map((value): ChallengePlayQuestion => {
@@ -193,7 +214,7 @@ export const getChallengeForPlay = async (challengeId: string): Promise<Challeng
       options: value.options,
     };
   });
-  return { id: data.id, questions };
+    return { id: data.id, leaderboard: data.leaderboard.map(parseLeaderboardEntry), questions };
 };
 
 export const saveChallenge = async (
