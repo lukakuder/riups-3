@@ -11,12 +11,12 @@ export type LeaderboardContent = {
   eyebrow: ReactNode;
   title: ReactNode;
   subtitle: ReactNode;
-  periodLabel: ReactNode;
-  scoreNote: ReactNode;
+  periodLabel?: ReactNode;
+  scoreNote?: ReactNode;
   youLabel: ReactNode;
   pointsLabel: ReactNode;
   emptyState: ReactNode;
-  currentPlayerSummary: (rank: number) => ReactNode;
+  currentPlayerSummary?: (rank: number) => ReactNode;
   tabsLabel?: string;
 };
 
@@ -31,6 +31,8 @@ type LeaderboardsBaseProps = {
   content: LeaderboardContent;
   isLoading?: boolean;
   loadingLabel?: ReactNode;
+  children?: ReactNode;
+  size?: 'normal' | 'large';
 };
 
 export type LeaderboardsProps = LeaderboardsBaseProps &

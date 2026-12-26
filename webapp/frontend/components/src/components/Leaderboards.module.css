@@ -1,17 +1,46 @@
 .leaderboard {
+  display: flex;
   width: 100%;
-  max-height: calc(100vh - 1.5rem);
-  overflow-y: auto;
-  border: 1px solid var(--color-border);
-  border-radius: 1.25rem;
+  max-height: calc(100vh - 11rem);
+  flex-direction: column;
+  overflow: hidden;
+  border: 1.5px solid var(--color-border);
+  border-radius: 1.875rem;
   background: var(--color-surface);
-  box-shadow: 0 1.25rem 3.5rem rgba(20 37 74, 0.22);
   color: var(--color-text);
-  overscroll-behavior: contain;
+}
+
+@media (min-width: 601px) {
+  .leaderboard {
+    --leaderboard-zoom: 1.15;
+
+    max-width: 28rem;
+    margin: 0 auto;
+  }
+
+  /* Kviz v živo na projektorju */
+  .large {
+    --leaderboard-zoom: 1.35;
+
+    max-width: 36rem;
+  }
+
+  .header,
+  .tabs,
+  .panel {
+    zoom: var(--leaderboard-zoom);
+  }
+}
+
+@media (min-width: 1300px) {
+  .leaderboard {
+    max-height: calc(100vh - 6.25rem);
+  }
 }
 
 .header {
   display: flex;
+  flex: 0 0 auto;
   align-items: flex-start;
   justify-content: space-between;
   gap: 0.75rem;
@@ -101,6 +130,19 @@
 
 .panel {
   min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.actions {
+  display: grid;
+  flex: 0 0 auto;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 1.1rem 1.35rem 1.4rem;
+  border-top: 1px solid #edf0f7;
+  text-align: center;
 }
 
 .scoreIcon {
@@ -153,7 +195,7 @@
 
 .rank {
   color: #8790a7;
-  font-size: 0.8rem;
+  font-size: 1.125rem;
   font-weight: 800;
   text-align: center;
 }

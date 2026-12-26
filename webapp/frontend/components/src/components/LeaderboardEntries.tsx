@@ -2,8 +2,6 @@ import type { ReactNode } from 'react';
 import type { LeaderboardContent, LeaderboardEntry } from './leaderboardTypes';
 import styles from './Leaderboards.module.css';
 
-const MEDALS = ['🥇', '🥈', '🥉'];
-
 type LeaderboardEntriesProps = {
   entries: LeaderboardEntry[];
   currentPlayerName: string;
@@ -23,10 +21,12 @@ const LeaderboardEntries = ({
 
   return (
     <>
-      <div className={styles.scoreNote}>
-        <span className={styles.scoreIcon}>✦</span>
-        {content.scoreNote}
-      </div>
+      {content.scoreNote && (
+        <div className={styles.scoreNote}>
+          <span className={styles.scoreIcon}>✦</span>
+          {content.scoreNote}
+        </div>
+      )}
 
       <ol className={styles.entries}>
         {isLoading ? (
@@ -45,7 +45,7 @@ const LeaderboardEntries = ({
         )}
       </ol>
 
-      {currentPlayer && !isLoading && (
+      {currentPlayer && !isLoading && content.currentPlayerSummary && (
         <footer className={styles.footer}>
           <span className={styles.footerStar}>★</span>
           <span>{content.currentPlayerSummary(currentPlayer.rank)}</span>
@@ -76,16 +76,14 @@ const LeaderboardEntryRow = ({
         .filter(Boolean)
         .join(' ')}
     >
-      <span className={styles.rank}>
-        {entry.rank <= 3 ? MEDALS[entry.rank - 1] : entry.rank}
-      </span>
+      <span className={styles.rank}>{entry.rank}</span>
       <span className={styles.avatar}>{entry.name.slice(0, 1).toUpperCase()}</span>
       <span className={styles.playerName}>
         {entry.displayName ?? entry.name}
         {isCurrentPlayer && <span className={styles.youBadge}>{content.youLabel}</span>}
       </span>
       <span className={styles.points}>
-        {entry.score.toLocaleString()} <span>{content.pointsLabel}</span>
+        {entry.score} <span>{content.pointsLabel}</span>
       </span>
     </li>
   );

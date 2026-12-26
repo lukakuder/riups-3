@@ -18,7 +18,7 @@ const LeaderboardHeader = ({
       <h1 className={styles.title}>{title}</h1>
       <p className={styles.subtitle}>{subtitle}</p>
     </div>
-    <span className={styles.weekBadge}>{periodLabel}</span>
+    {periodLabel && <span className={styles.weekBadge}>{periodLabel}</span>}
   </header>
 );
 
