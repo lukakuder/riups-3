@@ -23,7 +23,7 @@ export const checkPassword = (passwordHash: string | undefined, password: string
 export const createToken = (userId: string) =>
   jwt.sign({}, jwtSecret, { algorithm: "HS256", subject: userId, expiresIn: TOKEN_LIFETIME });
 
-const readUserId = (header = "") => {
+export const readUserId = (header = "") => {
   const [scheme, token] = header.split(" ");
   if (scheme !== "Bearer" || !token) {
     return null;

@@ -677,13 +677,12 @@ const showPreviousResult = isCountryGuess || game.questions[game.questionIndex -
     setChallengeContinents(next);
   };
 
-  const createQuiz = async (name: string, questions: unknown[]) => {
-    setCreatingQuiz(true);
+  const createQuiz = async (name: string, questions: unknown[], challengeId?: string) => {    setCreatingQuiz(true);
     try {
       const created = (await requestJson('/quizzes', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, questions }),
+        body: JSON.stringify({ name, questions, challengeId }),
       })) as LiveQuiz;
       setQuiz(created);
       return true;
@@ -734,7 +733,7 @@ const showPreviousResult = isCountryGuess || game.questions[game.questionIndex -
   const startQuizFromChallenge = async (challenge: ChallengeSummary) => {
     try {
       const fullChallenge = await getChallenge(challenge.id);
-      if (await createQuiz(fullChallenge.title, fullChallenge.questions)) {
+      if (await createQuiz(fullChallenge.title, fullChallenge.questions, challenge.id)) {
         setSelectedChallenge(null);
       }
     } catch (error) {

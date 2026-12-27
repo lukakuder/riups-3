@@ -4,6 +4,7 @@ import { requestJson } from '@/api/api';
 import { connectQuizSocket } from '@/api/quizSocket';
 import { gameText } from './gameText';
 import styles from './page.module.css';
+import QuizQuestion, { type LiveQuestion, type LiveScore } from './QuizQuestion';
 
 export type LiveQuiz = { code: number; name: string; questionNumber: number };
 
@@ -12,12 +13,23 @@ const text = gameText.lobby;
 function QuizLobby({ quiz, onExit }: { quiz: LiveQuiz; onExit: () => void }) {
   const [players, setPlayers] = useState<string[]>([]);
   const [message, setMessage] = useState('');
+  const [question, setQuestion] = useState<LiveQuestion | null>(null);
+  const [answered, setAnswered] = useState(0);
+  const [correctAnswer, setCorrectAnswer] = useState<string | null>(null);
+  const [leaderboard, setLeaderboard] = useState<LiveScore[] | null>(null);
 
   useEffect(() => {
     const socket = connectQuizSocket();
     socket.on('connect', () => socket.emit('watch', String(quiz.code)));
     socket.on('players', setPlayers);
     socket.on('quiz_starting', () => setMessage(text.started));
+    socket.on('question', (next: LiveQuestion) => {
+      setQuestion(next);
+      setAnswered(0);
+      setLeaderboard(null);
+    });
+    socket.on('answer_count', setAnswered);
+    socket.on('question_end', (end: { leaderboard: LiveScore[]; correctAnswer: string | null }) => {setLeaderboard(end.leaderboard); setCorrectAnswer(end.correctAnswer);});
     socket.on('connect_error', () => setMessage(text.connectionError));
     return () => {
       socket.disconnect();
@@ -31,6 +43,19 @@ function QuizLobby({ quiz, onExit }: { quiz: LiveQuiz; onExit: () => void }) {
       body: JSON.stringify({ code: quiz.code }),
     }).catch(() => setMessage(text.startError));
 
+    if (question) {
+      return (
+        <QuizQuestion
+          name={quiz.name}
+          question={question}
+          answered={answered}
+          playerCount={players.length}
+          leaderboard={leaderboard}
+          correctAnswer={correctAnswer}
+          onExit={onExit}
+        />
+      );
+  }
   return (
     <Modal isOpen className={styles.lobby}>
       <div className={styles.customChallengeBack}>

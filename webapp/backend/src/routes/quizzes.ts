@@ -3,7 +3,8 @@ import { and, eq, ne } from "drizzle-orm";
 import { Router } from "express";
 import type { Server } from "socket.io";
 import { db } from "../db/index.js";
-import { quizQuestions, quizzes, type NewQuizQuestion, type QuestionKind } from "../db/schema.js";
+import { readUserId } from "../auth.js";
+import { challenges, quizQuestions, quizzes, type NewQuizQuestion, type QuestionKind } from "../db/schema.js";
 import { startGame } from "../game.js";
 
 const DEFAULT_AVAILABLE_TIME = 30;
@@ -57,6 +58,7 @@ export function createQuizRouter(io: Server) {
         const {
             name,
             questions,
+            challengeId,
             availableTime = DEFAULT_AVAILABLE_TIME,
         } = req.body ?? {};
 
@@ -65,12 +67,19 @@ export function createQuizRouter(io: Server) {
             return;
         }
 
+        const userId = readUserId(req.headers.authorization);
+        const [challenge] = challengeId && userId
+            ? await db
+                .select({ id: challenges.id })
+                .from(challenges)
+                .where(and(eq(challenges.id, challengeId), eq(challenges.ownerId, userId)))
+            : [];
         const code = await generateUniqueCode();
 
         const created = await db.transaction(async (transaction) => {
             const [quiz] = await transaction
                 .insert(quizzes)
-                .values({ code, name, questionNumber: questions.length })
+                .values({ code, name, challengeId: challenge?.id, questionNumber: questions.length })
                 .returning();
 
             const insertedQuestions = await transaction
