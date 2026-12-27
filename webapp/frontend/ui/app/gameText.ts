@@ -74,7 +74,7 @@ export const gameText = {
     tabsLabel: 'Lestvice po načinu igre',
     loadingState: 'Nalaganje lestvice…',
     eyebrow: 'RAZREDNI IZZIV',
-    title: 'Najboljši raziskovalci',
+    title: 'Lestvica najboljših',
     subtitle: 'Vsak kviz te približa vrhu.',
     periodLabel: 'TEDENSKO',
     scoreNote: 'Z raziskovanjem zemljevida zbiraš točke',
@@ -394,6 +394,8 @@ export const gameText = {
   liveQuestion: {
     label: (index: number, total: number) => `VPRAŠANJE ${index} OD ${total}`,
     answers: 'ODGOVORI',
+    correctAnswer: 'PRAVILNI ODGOVOR',
+    next: 'NASLEDNJE VPRAŠANJE: ',
     finished: 'KVIZ JE KONČAN',
   },
   lobby: {

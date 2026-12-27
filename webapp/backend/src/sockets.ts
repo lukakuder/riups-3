@@ -1,6 +1,7 @@
 import http from "node:http";
 import { and, asc, eq, inArray, ne, sql } from "drizzle-orm";
 import { Server } from "socket.io";
+import { readUserId } from "./auth.js";
 import { db } from "./db/index.js";
 import {
 	quizPlayers,
@@ -55,6 +56,7 @@ export function initializeSockets(server: http.Server): Server {
 
 				await db.insert(quizPlayers).values({
 					quizId: quiz.id,
+					userId: readUserId(`Bearer ${socket.handshake.auth.token}`),
 					name,
 					socket: socket.id,
 				});
@@ -190,7 +192,7 @@ export function initializeSockets(server: http.Server): Server {
 				
 				const answered = players.filter((p) => p.lastAnswered === quiz.activeQuestion).length;
 				io.to(String(quizCode)).emit("answer_count", answered);
-				
+
 				if (players.length > 0 && players.every((p) => p.lastAnswered === quiz.activeQuestion)) {
 					finishQuestionEarly(String(quizCode));
 				}

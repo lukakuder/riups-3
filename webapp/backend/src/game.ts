@@ -2,6 +2,7 @@ import { asc, desc, eq } from "drizzle-orm";
 import type { Server } from "socket.io";
 import { db } from "./db/index.js";
 import {
+    challengeResults,
     geoObjects,
     guessCountries,
     quizPlayers,
@@ -80,14 +81,24 @@ export async function startGame(io: Server, id: string) {
                 .set({ activeQuestion: i, correctCount: 0, questionStartedAt: new Date() })
                 .where(eq(quizzes.id, id));
 
+            let correctAnswer = question.answer;
             let mapCountries: string[] | undefined;
             if (question.kind === "name" && question.countryId !== null) {
                 const [country] = await db
-                    .select({ mapCountries: guessCountries.mapCountries })
+                    .select({ name: guessCountries.name, mapCountries: guessCountries.mapCountries })
                     .from(guessCountries)
                     .where(eq(guessCountries.id, question.countryId));
+                correctAnswer ??= country?.name ?? null;
                 mapCountries = country?.mapCountries;
             }
+            if (question.kind === "map" && question.geoObjectId) {
+                const [object] = await db
+                    .select({ name: geoObjects.name })
+                    .from(geoObjects)
+                    .where(eq(geoObjects.id, question.geoObjectId));
+                correctAnswer = object?.name ?? null;
+            }
+
 
             let mapContext: { id: string; name: string; geometry: unknown } | null = null;
             if (question.mapContextGeoObjectId) {
@@ -131,6 +142,7 @@ export async function startGame(io: Server, id: string) {
 
             io.to(room).emit("question_end", {
                 index: i + 1,
+                correctAnswer,
                 leaderboard: toLeaderboard(players),
             });
 
@@ -148,6 +160,12 @@ export async function startGame(io: Server, id: string) {
             .from(quizPlayers)
             .where(eq(quizPlayers.quizId, id))
             .orderBy(desc(quizPlayers.score));
+
+        const { challengeId } = finishedQuiz;
+        const results = finalPlayers.flatMap(({ userId, score }) =>
+            challengeId && userId ? [{ challengeId, userId, score }] : [],
+        );
+        if (results.length > 0) await db.insert(challengeResults).values(results);
 
         io.to(room).emit("results", {
             ...finishedQuiz,

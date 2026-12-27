@@ -27,7 +27,7 @@ function Countdown({ seconds }: { seconds: number }) {
     return () => clearTimeout(timer);
   }, [left]);
 
-  return <span className={styles.pill}>{formatTime(left * 1000)}</span>;
+  return formatTime(left * 1000);
 }
 
 type QuizQuestionProps = {
@@ -36,10 +36,11 @@ type QuizQuestionProps = {
   answered: number;
   playerCount: number;
   leaderboard: LiveScore[] | null;
+  correctAnswer: string | null;
   onExit: () => void;
 };
 
-function QuizQuestion({ name, question, answered, playerCount, leaderboard, onExit }: QuizQuestionProps) {
+function QuizQuestion({ name, question, answered, playerCount, leaderboard, correctAnswer, onExit }: QuizQuestionProps) {
   const { data: geojson, status } = useGeoLayer('countries');
   const mapRef = useRef<WorldMapRefHandle>(null);
   const [isMapLoaded, setIsMapLoaded] = useState(false);
@@ -68,10 +69,14 @@ function QuizQuestion({ name, question, answered, playerCount, leaderboard, onEx
 
       <FloatingPanel position="top-left" className={styles.controls}>
         <span className={styles.pill}>{name}</span>
-        {!leaderboard && <Countdown key={question.index} seconds={question.available_time} />}
+        {!leaderboard && <span className={styles.pill}><Countdown key={question.index} seconds={question.available_time} /></span>}
         <GameButton type="stop" label={gameText.controls.stop} hover onClick={onExit} />
       </FloatingPanel>
-
+      {leaderboard && correctAnswer && (
+        <FloatingPanel position="top-right" className={`${styles.answers} ${styles.correctAnswer}`}>
+          {text.correctAnswer} <strong>{correctAnswer}</strong>
+        </FloatingPanel>
+      )}
       {leaderboard ? (
         <Leaderboards
           size="large"
@@ -81,7 +86,7 @@ function QuizQuestion({ name, question, answered, playerCount, leaderboard, onEx
             ...gameText.leaderboard,
             eyebrow: isLast ? text.finished : gameText.lobby.eyebrow,
             subtitle: name,
-            periodLabel: undefined,
+            periodLabel: isLast ? undefined : <>{text.next} <Countdown seconds={8} /></>,
             scoreNote: undefined,
           }}
         />

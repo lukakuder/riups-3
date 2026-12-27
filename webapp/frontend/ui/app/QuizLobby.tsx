@@ -15,6 +15,7 @@ function QuizLobby({ quiz, onExit }: { quiz: LiveQuiz; onExit: () => void }) {
   const [message, setMessage] = useState('');
   const [question, setQuestion] = useState<LiveQuestion | null>(null);
   const [answered, setAnswered] = useState(0);
+  const [correctAnswer, setCorrectAnswer] = useState<string | null>(null);
   const [leaderboard, setLeaderboard] = useState<LiveScore[] | null>(null);
 
   useEffect(() => {
@@ -28,7 +29,7 @@ function QuizLobby({ quiz, onExit }: { quiz: LiveQuiz; onExit: () => void }) {
       setLeaderboard(null);
     });
     socket.on('answer_count', setAnswered);
-    socket.on('question_end', (end: { leaderboard: LiveScore[] }) => setLeaderboard(end.leaderboard));
+    socket.on('question_end', (end: { leaderboard: LiveScore[]; correctAnswer: string | null }) => {setLeaderboard(end.leaderboard); setCorrectAnswer(end.correctAnswer);});
     socket.on('connect_error', () => setMessage(text.connectionError));
     return () => {
       socket.disconnect();
@@ -49,7 +50,8 @@ function QuizLobby({ quiz, onExit }: { quiz: LiveQuiz; onExit: () => void }) {
           question={question}
           answered={answered}
           playerCount={players.length}
-            leaderboard={leaderboard}
+          leaderboard={leaderboard}
+          correctAnswer={correctAnswer}
           onExit={onExit}
         />
       );

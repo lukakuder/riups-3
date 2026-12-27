@@ -303,6 +303,7 @@ export const quizzes = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     code: integer("code").notNull(),
+    challengeId: uuid("challenge_id").references(() => challenges.id, { onDelete: "set null" }),
     name: text("name").notNull(),
     questionNumber: integer("question_number").notNull(),
     status: quizStatus("status").notNull().default("waiting"),
@@ -366,6 +367,7 @@ export const quizPlayers = pgTable(
     quizId: uuid("quiz_id")
       .notNull()
       .references(() => quizzes.id, { onDelete: "cascade" }),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
     name: text("name").notNull(),
     score: integer("score").notNull().default(0),
     correctAnswers: integer("correct_answers").notNull().default(0),
