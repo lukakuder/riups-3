@@ -66,6 +66,7 @@ import { requestJson } from '@/api/api';
 import { getChallenge, type ChallengeSummary } from '@/api/challengesService';
 import ChallengePlayer from './ChallengePlayer';
 import FollowingPanel from './FollowingPanel';
+import QuizLobby, { type LiveQuiz } from './QuizLobby';
 setWorkerUrl('maplibre-gl-worker.mjs');
 
 import {
@@ -127,7 +128,7 @@ function Game() {
   const [playingChallenge, setPlayingChallenge] = useState<ChallengeSummary | null>(null);
   const [isQuiz, setIsQuiz] = useState(false);
   const [creatingQuiz, setCreatingQuiz] = useState(false);
-  const [quiz, setQuiz] = useState<{ code: number; name: string } | null>(null);
+  const [quiz, setQuiz] = useState<LiveQuiz | null>(null);
 
   const [isCustomChallengeOpen, setIsCustomChallengeOpen] = useState(false);
 
@@ -683,7 +684,7 @@ const showPreviousResult = isCountryGuess || game.questions[game.questionIndex -
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, questions }),
-      })) as { code: number; name: string };
+      })) as LiveQuiz;
       setQuiz(created);
       return true;
     } catch (error) {
@@ -1127,18 +1128,7 @@ const showPreviousResult = isCountryGuess || game.questions[game.questionIndex -
           </div>
         </Modal>
       )}
-      {quiz && (
-        <Modal isOpen className={styles.modeChoiceModal}>
-          <p className={styles.customChallengeEyebrow}>{gameText.quiz.createdEyebrow}</p>
-          <h2 className={styles.modeChoiceTitle}>{quiz.name}</h2>
-          <p className={styles.customChallengeDescription}>{gameText.quiz.codeLabel}</p>
-          <p className={styles.quizCode}>{quiz.code}</p>
-          <p> TOOD: to spremeni v stran ko je na android aplikaciji, kjere je prikazana koda kviza in prijavljeni uporabniki </p>
-          <div className={styles.customChallengeFooter}>
-            <GameButton type="back" label={gameText.quiz.close} onClick={() => setQuiz(null)} />
-          </div>
-        </Modal>
-      )}
+      {quiz && <QuizLobby quiz={quiz} onExit={() => setQuiz(null)} />}
       {playingChallenge && (
         <ChallengePlayer
           challengeId={playingChallenge.id}

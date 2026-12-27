@@ -147,9 +147,6 @@ export const gameText = {
     quizMode: 'Kviz v živo',
     quizDescription: 'Ustvari sobo s kodo za igranje v živo.',
     creating: 'Ustvarjanje kviza …',
-    createdEyebrow: 'KVIZ JE PRIPRAVLJEN',
-    codeLabel: 'Koda sobe',
-    close: 'Zapri',
     createError: (error: string) => `Kviza ni bilo mogoče ustvariti. ${error}`,
   },
   errors: {
@@ -393,6 +390,17 @@ export const gameText = {
   footer: {
     name: 'Meridiani',
     description: 'Šolski projekt',
+  },
+  lobby: {
+    eyebrow: 'KVIZ V ŽIVO',
+    title: 'Čakanje na igralce',
+    subtitle: (name: string, questions: number) => `${name} - število vprašanj: ${questions}`,
+    codeLabel: 'KODA ZA PRIDRUŽITEV',
+    playerCount: (count: number) => `Število igralcev: ${count}`,
+    start: 'Začni kviz',
+    started: 'Kviz se je začel!',
+    connectionError: 'Povezava s kvizom ni uspela.',
+    startError: 'Kviza ni bilo mogoče začeti. Poskusi znova.',
   },
 } as const;
 

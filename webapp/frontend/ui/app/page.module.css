@@ -476,13 +476,67 @@ button.account:focus-visible,
   margin-top: 1.5rem;
 }
 
-.quizCode {
-  margin: 1.25rem 0 0;
-  font-size: 2.4rem;
-  font-weight: 900;
-  letter-spacing: 0.12em;
+.lobby.lobby {
+  position: relative;
+  width: min(100%, 82rem);
+}
+
+.lobbyCode {
+  margin-top: 1.75rem;
+  padding: 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 1.2rem;
+  background: var(--color-card);
+}
+
+.lobbyCode strong {
   color: var(--color-primary);
-  font-variant-numeric: tabular-nums;
+  font-size: clamp(3.5rem, 8vw, 6.25rem);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.lobbyPlayers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  gap: 0.9rem;
+  max-height: max(9rem, calc(100vh - 41rem));
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+}
+
+.lobbyPlayers::-webkit-scrollbar {
+  width: 1.25rem;
+}
+
+.lobbyPlayers::-webkit-scrollbar-thumb {
+  border: solid transparent;
+  border-width: 0 0 0 0.75rem;
+  border-radius: 0.1rem;
+  background: #b9c1d1 content-box;
+}
+
+.lobbyPlayers li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 1.1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 1.2rem;
+  font-size: 1.14rem;
+  font-weight: 600;
+}
+
+.lobbyPlayers span {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border-radius: 50%;
+  background: #e4e9f4;
+  color: #4559a4;
+  font-weight: 800;
 }
 
 .customChallengeEyebrow {
