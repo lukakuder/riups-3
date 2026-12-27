@@ -187,7 +187,10 @@ export function initializeSockets(server: http.Server): Server {
 					.select({ lastAnswered: quizPlayers.lastAnswered })
 					.from(quizPlayers)
 					.where(eq(quizPlayers.quizId, quiz.id));
-
+				
+				const answered = players.filter((p) => p.lastAnswered === quiz.activeQuestion).length;
+				io.to(String(quizCode)).emit("answer_count", answered);
+				
 				if (players.length > 0 && players.every((p) => p.lastAnswered === quiz.activeQuestion)) {
 					finishQuestionEarly(String(quizCode));
 				}

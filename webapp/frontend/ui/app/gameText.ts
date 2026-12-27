@@ -391,6 +391,11 @@ export const gameText = {
     name: 'Meridiani',
     description: 'Šolski projekt',
   },
+  liveQuestion: {
+    label: (index: number, total: number) => `VPRAŠANJE ${index} OD ${total}`,
+    answers: 'ODGOVORI',
+    finished: 'KVIZ JE KONČAN',
+  },
   lobby: {
     eyebrow: 'KVIZ V ŽIVO',
     title: 'Čakanje na igralce',

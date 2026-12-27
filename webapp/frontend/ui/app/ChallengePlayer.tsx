@@ -46,7 +46,7 @@ type SubmittedAnswer =
 const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : gameText.errors.unknown;
 
-const geometryCenter = (geometry: Geometry): LngLat | null => {
+export const geometryCenter = (geometry: Geometry): LngLat | null => {
   const bounds = {
     minLng: Infinity,
     minLat: Infinity,
