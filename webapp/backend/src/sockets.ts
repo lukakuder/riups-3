@@ -1,5 +1,5 @@
 import http from "node:http";
-import { and, asc, eq, ne, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, ne, sql } from "drizzle-orm";
 import { Server } from "socket.io";
 import { db } from "./db/index.js";
 import {
@@ -203,8 +203,27 @@ export function initializeSockets(server: http.Server): Server {
 			}
 		});
 
-		socket.on("disconnect", (reason) => {
+		socket.on("disconnect", async (reason) => {
 			console.log("disconnected", socket.id, reason);
+
+			try {
+				const waiting = db.select({ id: quizzes.id }).from(quizzes).where(eq(quizzes.status, "waiting"));
+				const [removed] = await db
+					.delete(quizPlayers)
+					.where(and(eq(quizPlayers.socket, socket.id), inArray(quizPlayers.quizId, waiting)))
+					.returning({ quizId: quizPlayers.quizId });
+				if (!removed) return;
+
+				const [quiz] = await db.select({ code: quizzes.code }).from(quizzes).where(eq(quizzes.id, removed.quizId));
+				const players = await db
+					.select({ name: quizPlayers.name })
+					.from(quizPlayers)
+					.where(eq(quizPlayers.quizId, removed.quizId))
+					.orderBy(asc(quizPlayers.createdAt));
+				io.to(String(quiz.code)).emit("players", players.map((p) => p.name));
+			} catch (err) {
+				console.error("disconnect error", err);
+			}
 		});
 	});
 
