@@ -92,6 +92,24 @@ usersRouter.get("/:id/challenges", async (req, res) => {
   res.json(rows);
 });
 
+usersRouter.get("/:id/preferences", async (req, res) => {
+  const userId = req.params.id;
+  if (!isValidUserId(userId)) {
+    res.status(400).json({ error: "Neveljaven uporabnik" });
+    return;
+  }
+  if (userId !== res.locals.userId) {
+    res.status(403).json({ error: "Ni dovoljeno" });
+    return;
+  }
+  const [user] = await db.select({ theme: users.theme }).from(users).where(eq(users.id, userId));
+  if (!user) {
+    res.status(404).json({ error: "Uporabnik ne obstaja" });
+    return;
+  }
+  res.json({ theme: user.theme });
+});
+
 usersRouter.delete("/:id/follow", async (req, res) => {
   const followedId = req.params.id;
   if (!isValidUserId(followedId)) {
@@ -126,4 +144,28 @@ usersRouter.post("/:id/follow", async (req, res) => {
     .onConflictDoNothing();
 
   res.json({ isFollowing: true });
+});
+
+usersRouter.patch("/:id/preferences", async (req, res) => {
+  const userId = req.params.id;
+  if (!isValidUserId(userId)) {
+    res.status(400).json({ error: "Neveljaven uporabnik" });
+    return;
+  }
+  if (userId !== res.locals.userId) {
+    res.status(403).json({ error: "Ni dovoljeno" });
+    return;
+  }
+  const { theme } = req.body;
+  if (theme !== "system" && theme !== "light" && theme !== "dark") {
+    res.status(400).json({ error: "Neveljavna tema" });
+    return;
+  }
+
+  await db
+    .update(users)
+    .set({ theme })
+    .where(eq(users.id, userId));
+
+  res.json({ theme });
 });

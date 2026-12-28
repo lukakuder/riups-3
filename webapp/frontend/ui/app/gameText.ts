@@ -409,6 +409,12 @@ export const gameText = {
     connectionError: 'Povezava s kvizom ni uspela.',
     startError: 'Kviza ni bilo mogoče začeti. Poskusi znova.',
   },
+  theme: {
+    label: 'Tema',
+    system: 'Sistemska',
+    light: 'Svetla',
+    dark: 'Temna',
+  },
 } as const;
 
 

@@ -40,6 +40,10 @@ export interface LeaderboardEntry {
   rank: number;
 }
 
+export interface Preferences {
+  theme: 'system' | 'light' | 'dark';
+}
+
 export interface Question {
   id: number;
   prompt: string;
