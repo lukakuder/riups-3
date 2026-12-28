@@ -16,6 +16,8 @@ import {
 } from "drizzle-orm/pg-core";
 import type { Geometry } from "geojson";
 
+export const themeEnum = pgEnum("theme", ["system", "light", "dark"]);
+
 export const users = pgTable(
   "users",
   {
@@ -24,6 +26,7 @@ export const users = pgTable(
     username: varchar("username", { length: 50 }).notNull(),
     // Nikoli gesla, samo hash (bcrypt ali argon2), ki ga naredi API ob registraciji
     passwordHash: text("password_hash").notNull(),
+    theme: themeEnum("theme").notNull().default("system"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()
