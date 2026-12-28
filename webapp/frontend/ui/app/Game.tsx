@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useGeoLayer } from '@/stores/geoJsonDataStore';
+import { getPreferences } from '@/api/preferences';
+import ThemeSelect from './ThemeSelect';
 import type {
   WorldMapClickEvent,
   WorldMapDisplay,
@@ -40,6 +42,8 @@ import {
   resumeCountryGuessGame,
   skipCountry,
 } from '@/services/countryGuessService';
+
+import { useTheme } from 'next-themes';
 import { getPresets } from '@/api/presets';
 import { checkQuestionAnswer, getLeaderboard, getQuestionsForType } from '@/services/questionsService';
 import { formatCoordinates, formatPlaceName, formatTime, gameText } from './gameText';
@@ -109,6 +113,17 @@ const errorMessage = (error: unknown) => (error instanceof Error ? error.message
 function Game() {
   const [game, dispatch] = useGame();
   const auth = useAuth();
+  const { setTheme } = useTheme();
+  const userId = auth.user?.id;
+
+  useEffect(() => {
+    if (!userId) return;
+    let cancelled = false;
+    getPreferences(userId)
+      .then(({ theme }) => { if (!cancelled) setTheme(theme); })
+      .catch((error: unknown) => console.error(error));
+    return () => { cancelled = true; };
+  }, [userId, setTheme]);
   const currentPlayer = auth.user?.username ?? gameText.playerName;
   const mapRef = useRef<WorldMapRefHandle>(null);
   const gameStateRef = useRef(game.phase);
@@ -836,6 +851,7 @@ const showPreviousResult = isCountryGuess || game.questions[game.questionIndex -
             onUpdateProfile={auth.updateProfile}
             onPlayChallenge={setSelectedChallenge}
           />
+          
           <GameButton
             type="help"
             label={gameText.instructions.eyebrow}

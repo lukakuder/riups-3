@@ -1,4 +1,5 @@
 :root {
+  --color-scheme: light;
   --color-primary: #4568d4;
   --color-primary-hover: #3455bd;
   --color-focus: #ffd66b;
@@ -13,4 +14,20 @@
   --shadow-floating: 0 0.5rem 1.5rem rgb(20 37 74 / 15%);
   --shadow-panel: 0 1.5rem 5rem rgb(9 20 48 / 30%);
   --radius-card: 1rem;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-primary: #6b8cff;
+  --color-primary-hover: #8aa4ff;
+  --color-text: #e8ecf7;
+  --color-muted: #9aa5c0;
+  --color-text-strong: #f4f6fc;
+  --color-border: #2a3550;
+  --color-surface: #0f1524;
+  --color-card: #161d30;
+  --border-glass: 1px solid rgb(255 255 255 / 8%);
+  --shadow-button: 0 0.75rem 2rem rgb(0 0 0 / 50%);
+  --shadow-floating: 0 0.5rem 1.5rem rgb(0 0 0 / 45%);
+  --shadow-panel: 0 1.5rem 5rem rgb(0 0 0 / 60%);
 }

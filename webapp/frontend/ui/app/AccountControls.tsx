@@ -7,6 +7,7 @@ import styles from './page.module.css';
 import EditProfileForm from './EditProfileForm';
 import ChallengeForm from './ChallengeForm';
 import ChallengesList from './ChallengesList';
+import ThemeSelect from './ThemeSelect';
 
 type AccountControlsProps = {
   user: AuthUser | null;
@@ -161,6 +162,7 @@ function AccountControls({ user, onLogin, onLogout, onUpdateProfile, onPlayChall
               <button type="button" className={styles.profileAction} onClick={() => openProfilePage('create')}>
                 {gameText.profile.createChallenge}
               </button>
+              {user && <ThemeSelect user={user} />}
             </div>
           </div>
         </FloatingPanel>
