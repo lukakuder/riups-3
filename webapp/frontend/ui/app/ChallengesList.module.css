@@ -41,7 +41,7 @@
 .play {
   border-color: var(--color-primary);
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-surface);
 }
 
 .create {
@@ -103,7 +103,7 @@
 
 .meta {
   margin: 0.55rem 0 0;
-  color: #78839d;
+  color: var(--color-muted);
   font-size: 0.68rem;
   font-weight: 650;
 }
@@ -141,9 +141,9 @@
 }
 
 .visibilityPublic {
-  border-color: #b7dfc4;
-  background: #f0faf3;
-  color: #286d43;
+  border-color: var(--color-success-border);
+  background: var(--color-success-soft-bg);
+  color: var(--color-success-text);
 }
 
 .switchTrack {
@@ -154,19 +154,19 @@
   align-items: center;
   padding: 0.1rem;
   border-radius: 999px;
-  background: #b9c1d1;
+  background: var(--color-switch-track);
   transition: background-color 140ms;
 }
 
 .visibilityPublic .switchTrack {
-  background: #48a66a;
+  background: var(--color-success-strong);
 }
 
 .switchThumb {
   width: 0.8rem;
   height: 0.8rem;
   border-radius: 50%;
-  background: #fff;
+  background: var(--color-switch-thumb);
   box-shadow: 0 1px 3px rgb(20 37 74 / 25%);
   transition: transform 140ms;
 }
@@ -176,17 +176,17 @@
 }
 
 .secondary:hover {
-  border-color: #b6c8f2;
-  background: #eff4ff;
+  border-color: var(--color-primary-border);
+  background: var(--color-primary-soft);
 }
 
 .delete {
   border-color: transparent;
-  color: #8c3c4b;
+  color: var(--color-danger-muted);
 }
 
 .delete:hover:not(:disabled) {
-  background: #f9ecee;
+  background: var(--color-danger-hover);
 }
 
 .delete:disabled {
@@ -207,9 +207,9 @@
   justify-items: center;
   gap: 0.55rem;
   padding: 1.8rem 1rem;
-  border: 1px dashed #cbd4e6;
+  border: 1px dashed var(--color-border);
   border-radius: 1rem;
-  background: #fbfcff;
+  background: var(--color-card);
   text-align: center;
 }
 
@@ -219,7 +219,7 @@
   height: 2.7rem;
   place-items: center;
   border-radius: 50%;
-  background: #edf2ff;
+  background: var(--color-primary-soft);
   color: var(--color-primary);
   font-size: 1.1rem;
 }
@@ -242,8 +242,8 @@
   margin: 0;
   padding: 0.7rem 0.85rem;
   border-radius: 0.7rem;
-  background: #fdecea;
-  color: #8c1d18;
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
   font-size: 0.76rem;
   line-height: 1.4;
 }

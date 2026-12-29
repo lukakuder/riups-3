@@ -34,6 +34,10 @@ actual object QuizSocket {
     private val _serverTimeOffset = MutableStateFlow(0L)
     actual val serverTimeOffset: StateFlow<Long> = _serverTimeOffset.asStateFlow()
     actual val question: StateFlow<Question?> = _question.asStateFlow()
+    private val _answerCount = MutableStateFlow(0)
+    private val _correctAnswer = MutableStateFlow<String?>(null)
+    actual val answerCount: StateFlow<Int> = _answerCount.asStateFlow()
+    actual val correctAnswer: StateFlow<String?> = _correctAnswer.asStateFlow()
 
     actual suspend fun connect(url: String) {
         if (socket?.connected() == true) {
@@ -50,17 +54,30 @@ actual object QuizSocket {
                 val serverNow = obj.optLong("serverNow")
                 _serverTimeOffset.value = serverNow - System.currentTimeMillis()
                 _quizStartsAt.value = startsAt
-                _quizStartsAt.value = obj.optLong("startsAt")
                 _isGameOver.value = false
             }
             s.on("question") { args ->
-                val obj = args.firstOrNull() as? JSONObject ?: return@on
+                val raw = args.firstOrNull()
+                println("RAW question: $raw")
+                val obj = raw as? JSONObject ?: return@on
+
+                val optionsJson = obj.optJSONArray("options")
+                val parsedOptions = if (optionsJson != null) {
+                    List(optionsJson.length()) { i -> optionsJson.optString(i) }
+                } else {
+                    emptyList()
+                }
+                _answerCount.value = 0
+                _correctAnswer.value = null
+
                 _question.value = Question(
                     title = obj.optString("title"),
                     content = obj.optString("content"),
                     availableTime = obj.optInt("available_time"),
                     index = obj.optInt("index"),
-                    total = obj.optInt("total")
+                    total = obj.optInt("total"),
+                    kind = obj.optString("kind", "text"),
+                    options = parsedOptions
                 )
             }
             s.on("question_end") { args ->
@@ -75,7 +92,21 @@ actual object QuizSocket {
                     val oldScore = _leaderboard.value.find { it.player == name }?.score ?: 0
                     PlayerScore(name, newScore, newScore - oldScore)
                 }
+                val rawCorrect = obj.opt("correctAnswer")?.toString()
+                _correctAnswer.value = rawCorrect
+                    ?.takeIf { it.isNotBlank() && !it.equals("null", ignoreCase = true) }
             }
+            s.on("answer_count") { args ->
+                val first = args.firstOrNull()
+                val count = when (first) {
+                    is Int -> first
+                    is Number -> first.toInt()
+                    is JSONObject -> first.optInt("count", 0)
+                    else -> return@on
+                }
+                _answerCount.value = count
+            }
+
             s.on("players") { args ->
                 val arr = args.firstOrNull() as? JSONArray ?: return@on
                 _players.value = List(arr.length()) { arr.getString(it) }
@@ -176,5 +207,8 @@ actual object QuizSocket {
         _questionEnd.value = null
         _quizStartsAt.value = null
         _serverTimeOffset.value = 0L
+        _answerCount.value = 0
+        _correctAnswer.value = null
+        _isGameOver.value = false
     }
 }

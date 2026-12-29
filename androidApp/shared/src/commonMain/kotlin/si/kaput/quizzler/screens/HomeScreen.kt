@@ -14,19 +14,22 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
 import org.jetbrains.compose.resources.painterResource
 import quizzler.shared.generated.resources.Res
 import quizzler.shared.generated.resources.logo_quizzler
-import androidx.compose.ui.graphics.Color
+import si.kaput.quizzler.OurColors
 import si.kaput.quizzler.navigation.Routes
+import si.kaput.quizzler.network.Api
 import androidx.navigation.NavController
 import si.kaput.quizzler.OurColors
 import si.kaput.quizzler.OurImages
@@ -34,9 +37,12 @@ import si.kaput.quizzler.nunito
 
 @Composable
 fun HomeScreen(
-    navController: NavController
-){
+    navController: NavController,
+) {
+    val onLoginClick = {navController.navigate(Routes.LOGIN)}
     val font = nunito()
+    val loggedInLabel = Api.currentUser?.username ?: Api.currentUser?.email
+
     Column(
         Modifier.fillMaxSize().background(OurColors.Background).padding(horizontal = 20.dp)
     ) {
@@ -44,12 +50,23 @@ fun HomeScreen(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
-        ){
+        ) {
             Image(
                 painter = painterResource(OurImages.Logo),
                 contentDescription = "Quizzler logo",
                 modifier = Modifier.size(160.dp)
             )
+            OutlinedButton(
+                onClick = onLoginClick,
+                shape = RoundedCornerShape(14.dp),
+            ) {
+                Text(
+                    text = loggedInLabel ?: "Prijavi se",
+                    fontFamily = font,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp,
+                )
+            }
         }
         Text(
             "Ustvari kviz.\nIzzovi svoje prijatelje.",
@@ -68,7 +85,8 @@ fun HomeScreen(
         }
         Spacer(Modifier.height(12.dp))
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Card("Pridružitev z kodo",
+            Card(
+                "Pridružitev z kodo",
                 "Pridruži se svojim prijateljem z uporabo prijavne kode.",
                 "#",
                 OurColors.Yellow,
@@ -78,7 +96,8 @@ fun HomeScreen(
                     navController.navigate(Routes.JOIN_QUIZ)
                 }
             )
-            Card("Ustvari kviz",
+            Card(
+                "Ustvari kviz",
                 "Izberi predlogo za kviz in povabi svoje prijatelje",
                 "+",
                 OurColors.Green,
@@ -101,22 +120,22 @@ private fun Card(
     shadow: Color,
     textColor: Color,
     onClick: () -> Unit,
-){
+) {
     val font = nunito()
     val shape = RoundedCornerShape(20.dp)
 
     Box(
         Modifier.fillMaxWidth().clip(shape).background(shadow).clickable(onClick = onClick)
-    ){
+    ) {
         Row(
             Modifier.fillMaxWidth().padding(bottom = 6.dp).background(color, shape).padding(14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ){
+        ) {
             Box(
                 Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(Color.White),
                 contentAlignment = Alignment.Center,
-            ){
+            ) {
                 Text(
                     icon,
                     color = textColor,
@@ -127,10 +146,10 @@ private fun Card(
             }
 
             Row(
-                Modifier.fillMaxWidth().padding(end=10.dp),
+                Modifier.fillMaxWidth().padding(end = 10.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
-            ){
+            ) {
                 Column(Modifier.weight(1f)) {
                     Text(
                         title,
@@ -146,7 +165,6 @@ private fun Card(
                         fontWeight = FontWeight.Bold,
                         fontSize = 12.sp
                     )
-
                 }
                 Text(
                     "↗",

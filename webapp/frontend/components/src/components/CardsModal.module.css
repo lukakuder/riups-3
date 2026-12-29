@@ -18,7 +18,7 @@
   composes: eyebrow from '../shared.module.css';
 
   --eyebrow-margin: 0 0 0.5rem;
-  --eyebrow-color: #526bc0;
+  --eyebrow-color: var(--color-primary);
   --eyebrow-size: 0.7rem;
   --eyebrow-weight: 850;
   --eyebrow-spacing: 0.14em;

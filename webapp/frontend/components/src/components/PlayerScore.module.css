@@ -7,8 +7,8 @@
   gap: 0.65rem;
   padding: 1rem 1.2rem;
   border-radius: 1.1rem;
-  border-bottom: 3px solid #2878C7;
-  box-shadow: 0 8px 28px rgb(20 30 45 / 15%);
+  border-bottom: 3px solid var(--color-primary);
+  box-shadow: var(--shadow-floating);
   color: var(--color-text-strong);
 }
 
@@ -35,8 +35,8 @@
   flex-shrink: 0;
   place-items: center;
   border-radius: 50%;
-  background: #E8F1FA;
-  color: #2878C7;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
   font-size: 0.95rem;
 }
 
@@ -56,7 +56,7 @@
 }
 
 .scoreValue {
-  color: #2878C7;
+  color: var(--color-primary);
   font-size: 2.1rem;
   font-weight: 900;
   line-height: 1;

@@ -13,6 +13,7 @@ import si.kaput.quizzler.navigation.WaitingRoute
 import si.kaput.quizzler.screens.CreateQuizScreen
 import si.kaput.quizzler.screens.HomeScreen
 import si.kaput.quizzler.screens.JoinQuizScreen
+import si.kaput.quizzler.screens.LoginScreen
 import si.kaput.quizzler.screens.QuestionScreen
 import si.kaput.quizzler.screens.WaitingScreen
 
@@ -42,6 +43,9 @@ fun App() {
             composable<QuestionRoute> { backStackEntry ->
                 val args = backStackEntry.toRoute<QuestionRoute>()
                 QuestionScreen(args.code, navController)
+            }
+            composable(Routes.LOGIN) {
+                LoginScreen(navController)
             }
         }
     }

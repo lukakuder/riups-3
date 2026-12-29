@@ -17,8 +17,8 @@
 
 .card:hover {
   transform: translateY(-4px);
-  border-color: #9eb4f6;
-  box-shadow: 0 0.75rem 2rem rgb(54 78 145 / 12%);
+  border-color: var(--color-primary-border);
+  box-shadow: var(--shadow-floating);
 }
 
 @media (max-width: 600px) {
