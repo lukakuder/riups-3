@@ -53,7 +53,6 @@
   gap: 0.75rem;
 }
 
-
 .readyControls {
   display: flex;
   align-items: center;
@@ -137,7 +136,7 @@ button.account:hover {
   border: 1px solid var(--color-border);
   border-radius: 1.25rem;
   background: var(--color-surface);
-  box-shadow: 0 1.25rem 3.5rem rgba(20 37 74, 0.22);
+  box-shadow: var(--shadow-panel);
   color: var(--color-text);
 }
 
@@ -155,17 +154,17 @@ button.account:hover {
   width: 3rem;
   height: 3rem;
   place-items: center;
-  border: 2px solid #fff;
+  border: 2px solid var(--color-surface);
   border-radius: 50%;
-  background: #e4e9f4;
-  color: #4559a4;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
   font-size: 1rem;
   font-weight: 850;
 }
 
 .profileEyebrow {
   margin: 0 0 0.25rem;
-  color: #627197;
+  color: var(--color-muted);
   font-size: 0.62rem;
   font-weight: 850;
   letter-spacing: 0.12em;
@@ -184,7 +183,7 @@ button.account:hover {
   gap: 0.65rem;
   margin: 0;
   padding: 1rem 1.25rem;
-  border-bottom: 1px solid #edf0f7;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .profileDetails div {
@@ -231,8 +230,8 @@ button.account:hover {
 }
 
 .profileAction:hover {
-  border-color: #b6d2ff;
-  background: #eff6ff;
+  border-color: var(--color-primary-border);
+  background: var(--color-primary-soft);
   transform: translateY(-1px);
 }
 
@@ -319,7 +318,8 @@ button.account:focus-visible,
   place-items: center;
   margin-bottom: 1rem;
   border-radius: 0.85rem;
-  background: #edf2ff;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
   font-size: 1.35rem;
 }
 
@@ -350,11 +350,11 @@ button.account:focus-visible,
   left: 50%;
   width: min(36rem, calc(100% - 2rem));
   transform: translateX(-50%);
-  border: 1px solid #f1c5a5;
+  border: 1px solid color-mix(in srgb, var(--color-focus) 65%, var(--color-border));
   border-radius: 0.75rem;
-  background: #fff8f1;
+  background: color-mix(in srgb, var(--color-focus) 22%, var(--color-surface));
   box-shadow: var(--shadow-floating);
-  color: #713e20;
+  color: var(--color-text-strong);
   font-size: 0.85rem;
   line-height: 1.45;
 }
@@ -365,7 +365,7 @@ button.account:focus-visible,
 }
 
 .notices p + p {
-  border-top: 1px solid #f1c5a5;
+  border-top: 1px solid color-mix(in srgb, var(--color-focus) 65%, var(--color-border));
 }
 
 .projectFooter {
@@ -380,7 +380,7 @@ button.account:focus-visible,
   font-size: 0.75rem;
   line-height: 1.2;
   pointer-events: none;
-  text-shadow: 0 1px 5px rgb(255 255 255 / 85%);
+  text-shadow: 0 1px 5px color-mix(in srgb, var(--color-surface) 85%, transparent);
 }
 
 .projectFooter strong {
@@ -424,9 +424,9 @@ button.account:focus-visible,
 }
 
 .quizToggleActive {
-  border-color: #526bc0;
-  background: #eef2ff;
-  color: #384fa1;
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
 }
 
 .switchTrack {
@@ -437,19 +437,19 @@ button.account:focus-visible,
   align-items: center;
   padding: 0.1rem;
   border-radius: 999px;
-  background: #b9c1d1;
+  background: var(--color-switch-track);
   transition: background-color 140ms;
 }
 
 .quizToggleActive .switchTrack {
-  background: #526bc0;
+  background: var(--color-primary);
 }
 
 .switchThumb {
   width: 0.95rem;
   height: 0.95rem;
   border-radius: 50%;
-  background: #fff;
+  background: var(--color-switch-thumb);
   box-shadow: 0 1px 3px rgb(20 37 74 / 25%);
   transition: transform 140ms;
 }
@@ -514,7 +514,7 @@ button.account:focus-visible,
   border: solid transparent;
   border-width: 0 0 0 0.75rem;
   border-radius: 0.1rem;
-  background: #b9c1d1 content-box;
+  background: var(--color-switch-track) content-box;
 }
 
 .lobbyPlayers li {
@@ -534,14 +534,14 @@ button.account:focus-visible,
   height: 2.5rem;
   place-items: center;
   border-radius: 50%;
-  background: #e4e9f4;
-  color: #4559a4;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
   font-weight: 800;
 }
 
 .customChallengeEyebrow {
   margin: 0 0 0.5rem;
-  color: #526bc0;
+  color: var(--color-primary);
   font-size: 0.7rem;
   font-weight: 850;
   letter-spacing: 0.14em;
@@ -595,9 +595,9 @@ button.account:focus-visible,
 }
 
 .customChallengeSelected.customChallengeSelected {
-  border-color: #526bc0;
-  background: #eef2ff;
-  box-shadow: 0 0 0 1px #526bc0;
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  box-shadow: 0 0 0 1px var(--color-primary);
 }
 
 @media (max-width: 600px) {
@@ -642,7 +642,6 @@ button.account:focus-visible,
   }
 }
 
-
 .presetSearch {
   grid-column: 1 / -1; /* cela vrstica nad karticami */
   flex: 1 0 100%;      /* enako, če je vsebnik flex namesto grid */
@@ -651,15 +650,17 @@ button.account:focus-visible,
   height: 52px;        /* fiksna višina, da se ne raztegne kot kartica */
   align-self: start;
   padding: 0 20px;
-  border: 1px solid #d7dcec;
+  border: 1px solid var(--color-border);
   border-radius: 999px;
-  background: #fff;
+  background: var(--color-surface);
+  color: var(--color-text);
   font: inherit;
   font-size: 1rem;
 }
 
 .presetSearch:focus {
-  outline: 2px solid #4361dd; /* prilagodi svoji barvi */
+  border-color: var(--color-primary);
+  outline: 2px solid color-mix(in srgb, var(--color-primary) 25%, transparent);
   outline-offset: 2px;
 }
 

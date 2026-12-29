@@ -28,6 +28,7 @@ fun LeaderboardScreen(
 ) {
     val leaderboard by QuizSocket.leaderboard.collectAsState()
     val currentName by currentPlayerName.collectAsState()
+    val correctAnswer by QuizSocket.correctAnswer.collectAsState()
 
     Column(
         Modifier.fillMaxSize().background(OurColors.Background).safeDrawingPadding().padding(24.dp)
@@ -44,6 +45,32 @@ fun LeaderboardScreen(
 
         Spacer(Modifier.height(16.dp))
         Text("Lestvica", fontSize = 32.sp, fontWeight = FontWeight.Black, color = OurColors.Black)
+        correctAnswer?.let { answer ->
+            Spacer(Modifier.height(12.dp))
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(OurColors.White)
+                    .padding(14.dp)
+            ) {
+                Column {
+                    Text(
+                        "Pravilen odgovor",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = OurColors.Gray
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        answer,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = OurColors.Black
+                    )
+                }
+            }
+        }
         Spacer(Modifier.height(24.dp))
 
         LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {

@@ -3,7 +3,7 @@
   z-index: 20;
   inset: 0;
   overflow: hidden;
-  background: #dcedf6;
+  background: var(--color-map-frame);
 }
 
 .map {
@@ -23,10 +23,10 @@
 
 .activeMode {
   padding: 0.7rem 1rem;
-  border: 1px solid rgb(255 255 255 / 75%);
+  border: 1px solid var(--color-border);
   border-radius: 999px;
-  background: rgb(255 255 255 / 94%);
-  box-shadow: 0 0.6rem 2rem rgb(20 37 74 / 14%);
+  background: color-mix(in srgb, var(--color-surface) 94%, transparent);
+  box-shadow: var(--shadow-floating);
   color: var(--color-text-strong);
   font-size: 0.85rem;
   font-weight: 750;
@@ -35,7 +35,7 @@
 .eyebrow {
   display: block;
   margin: 0 0 0.2rem;
-  color: #526bc0;
+  color: var(--color-primary);
   font-size: 0.62rem;
   font-weight: 850;
   letter-spacing: 0.12em;
@@ -51,10 +51,10 @@
 .primary {
   min-height: 2.75rem;
   padding: 0.65rem 1rem;
-  border: 1px solid rgb(255 255 255 / 75%);
+  border: 1px solid var(--color-border);
   border-radius: 999px;
-  background: rgb(255 255 255 / 94%);
-  box-shadow: 0 0.6rem 2rem rgb(20 37 74 / 14%);
+  background: color-mix(in srgb, var(--color-surface) 94%, transparent);
+  box-shadow: var(--shadow-floating);
   color: var(--color-text-strong);
   cursor: pointer;
   font: inherit;
@@ -63,8 +63,8 @@
 }
 
 .exit:hover {
-  border-color: #b6c8f2;
-  background: #eff4ff;
+  border-color: var(--color-primary-border);
+  background: var(--color-primary-soft);
 }
 
 .questionStack {
@@ -80,10 +80,10 @@
 .error {
   margin: 0;
   padding: 0.7rem 0.85rem;
-  border: 1px solid rgb(255 255 255 / 75%);
+  border: 1px solid var(--color-border);
   border-radius: 0.75rem;
-  background: rgb(255 255 255 / 96%);
-  box-shadow: 0 0.5rem 1.5rem rgb(20 37 74 / 12%);
+  background: color-mix(in srgb, var(--color-surface) 96%, transparent);
+  box-shadow: var(--shadow-floating);
   color: var(--color-text);
   font-size: 0.75rem;
   line-height: 1.45;
@@ -96,17 +96,17 @@
 }
 
 .result {
-  color: #34426c;
+  color: var(--color-text-strong);
   font-weight: 750;
 }
 
 .fact {
-  background: #f1f8f2;
+  background: var(--color-success-soft-bg);
 }
 
 .error {
-  background: #fdecea;
-  color: #8c1d18;
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
 }
 
 .state,
@@ -121,10 +121,10 @@
   gap: 0.75rem;
   padding: 2rem;
   transform: translate(-50%, -50%);
-  border: 1px solid rgb(255 255 255 / 80%);
+  border: 1px solid var(--color-border);
   border-radius: 1.5rem;
-  background: rgb(255 255 255 / 96%);
-  box-shadow: 0 1.5rem 4rem rgb(20 37 74 / 22%);
+  background: color-mix(in srgb, var(--color-surface) 96%, transparent);
+  box-shadow: var(--shadow-panel);
   color: var(--color-text);
   text-align: center;
 }
@@ -141,8 +141,8 @@
   height: 3.5rem;
   place-items: center;
   border-radius: 50%;
-  background: #e6f5eb;
-  color: #258348;
+  background: var(--color-success-bg);
+  color: var(--color-success-strong);
   font-size: 1.6rem;
   font-weight: 850;
 }
@@ -170,7 +170,7 @@
   border: 1px solid var(--color-primary);
   border-radius: 999px;
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-surface);
 }
 
 .primary:hover {

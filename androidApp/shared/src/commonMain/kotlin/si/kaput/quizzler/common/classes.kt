@@ -1,11 +1,15 @@
 package si.kaput.quizzler.common
 
-data class Question (
-    val title: String,
+data class Question(
+    val title: String = "",
     val content: String,
     val availableTime: Int,
     val index: Int,
-    val total: Int
+    val total: Int,
+    val kind: String = "text",
+    val options: List<String> = emptyList(),
+    val mapCountries: List<String> = emptyList(),
+    val mapContextName: String? = null
 )
 data class AnswerResult(
     val isCorrect: Boolean,

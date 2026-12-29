@@ -15,6 +15,8 @@ expect object QuizSocket {
     val leaderboard: StateFlow<List<PlayerScore>>
     val playerName: StateFlow<String>
     val isGameOver: StateFlow<Boolean>
+    val answerCount: StateFlow<Int>
+    val correctAnswer: StateFlow<String?>
 
     suspend fun connect(url: String)
     suspend fun join(code: String, name: String): Result<Unit>
