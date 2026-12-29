@@ -30,7 +30,8 @@ fun TextInput(
             text = label,
             fontWeight = FontWeight.Bold,
             fontSize = 15.sp,
-            modifier = Modifier.padding(bottom = 8.dp)
+            modifier = Modifier.padding(bottom = 8.dp),
+            color = OurColors.Text
         )
         OutlinedTextField(
             value = value,
@@ -40,16 +41,16 @@ fun TextInput(
             singleLine = true,
             readOnly = readOnly,
             placeholder = {
-                Text(placeholder, color = Color.Gray, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                Text(placeholder, color = OurColors.Text, fontWeight = FontWeight.Bold, fontSize = 18.sp)
             },
             textStyle = TextStyle(
                 fontWeight = FontWeight.Bold,
-                color = OurColors.Black,
+                color = OurColors.Text,
                 fontSize = 18.sp,
             ),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = OurColors.White,
-                unfocusedContainerColor = OurColors.White,
+                focusedContainerColor = OurColors.Surface,
+                unfocusedContainerColor = OurColors.Surface,
                 unfocusedBorderColor = OurColors.LightGray,
                 focusedBorderColor = OurColors.Blue
             ),

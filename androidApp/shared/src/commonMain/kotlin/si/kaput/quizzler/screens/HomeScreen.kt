@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.Color
 import si.kaput.quizzler.navigation.Routes
 import androidx.navigation.NavController
 import si.kaput.quizzler.OurColors
+import si.kaput.quizzler.OurImages
 import si.kaput.quizzler.nunito
 
 @Composable
@@ -45,7 +46,7 @@ fun HomeScreen(
             verticalAlignment = Alignment.CenterVertically,
         ){
             Image(
-                painter = painterResource(Res.drawable.logo_quizzler),
+                painter = painterResource(OurImages.Logo),
                 contentDescription = "Quizzler logo",
                 modifier = Modifier.size(160.dp)
             )
@@ -54,6 +55,7 @@ fun HomeScreen(
             "Ustvari kviz.\nIzzovi svoje prijatelje.",
             fontSize = 32.sp,
             lineHeight = 38.sp,
+            color=OurColors.Text,
             fontWeight = FontWeight.ExtraBold,
         )
         Spacer(Modifier.height(50.dp))
@@ -62,7 +64,7 @@ fun HomeScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ){
-            Text("Kaj boš izbral?", fontFamily = font, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+            Text("Kaj boš izbral?", fontFamily = font, fontWeight = FontWeight.Bold, fontSize = 20.sp, color=OurColors.Text)
         }
         Spacer(Modifier.height(12.dp))
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -71,7 +73,7 @@ fun HomeScreen(
                 "#",
                 OurColors.Yellow,
                 OurColors.DarkYellow,
-                OurColors.Black,
+                OurColors.Text,
                 onClick = {
                     navController.navigate(Routes.JOIN_QUIZ)
                 }
@@ -81,7 +83,7 @@ fun HomeScreen(
                 "+",
                 OurColors.Green,
                 OurColors.DarkGreen,
-                OurColors.Black,
+                OurColors.Text,
                 onClick = {
                     navController.navigate(Routes.CREATE_QUIZ)
                 }

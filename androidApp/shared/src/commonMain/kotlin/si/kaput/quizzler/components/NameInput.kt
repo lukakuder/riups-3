@@ -35,7 +35,7 @@ fun NameInput(
 ) {
     val hash = name.hashCode().absoluteValue
     val bgColor = Color.hsl((hash % 60).toFloat(), 0.8f, 0.7f)
-    val textColor = if (bgColor.luminance() > 0.5f) OurColors.Black else OurColors.White
+    val textColor = if (bgColor.luminance() > 0.5f) OurColors.Text else OurColors.Surface
     val navyColor = OurColors.Navy
     Column(
         modifier = modifier
@@ -44,7 +44,8 @@ fun NameInput(
             text = "Tvoj vzdevek",
             fontWeight = FontWeight.Bold,
             fontSize = 15.sp,
-            modifier = Modifier.padding(bottom = 8.dp)
+            modifier = Modifier.padding(bottom = 8.dp),
+            color = OurColors.Text
         )
         OutlinedTextField(
             value = name,
@@ -54,14 +55,14 @@ fun NameInput(
             singleLine = true,
             textStyle = TextStyle(
                 fontWeight = FontWeight.Bold,
-                color = navyColor,
+                color = OurColors.Text,
                 fontSize = 18.sp,
 
             ),
 
             colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = OurColors.White,
-                unfocusedContainerColor = OurColors.White,
+                focusedContainerColor = OurColors.Surface,
+                unfocusedContainerColor = OurColors.Surface,
                 unfocusedBorderColor = OurColors.LightGray,
                 focusedBorderColor = OurColors.Blue
             ),
@@ -79,7 +80,7 @@ fun NameInput(
                 Icon(
                     imageVector = Icons.Outlined.Edit,
                     contentDescription = "Uredi",
-                    tint = Color.Gray,
+                    tint = OurColors.Text,
                     modifier = Modifier.size(22.dp)
 
                 )

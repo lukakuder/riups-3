@@ -47,6 +47,7 @@ import org.jetbrains.compose.resources.painterResource
 import quizzler.shared.generated.resources.Res
 import quizzler.shared.generated.resources.logo_quizzler
 import si.kaput.quizzler.OurColors
+import si.kaput.quizzler.OurImages
 import si.kaput.quizzler.common.QuizSubject
 import si.kaput.quizzler.components.NameInput
 import si.kaput.quizzler.components.TextInput
@@ -122,12 +123,13 @@ fun CreateQuizScreen(navController: NavController) {
 
     Column(
         modifier = Modifier
-            .safeContentPadding()
-            .fillMaxSize(),
+            .fillMaxSize()
+            .background(OurColors.Surface)
+            .safeContentPadding(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Image(
-            painter = painterResource(Res.drawable.logo_quizzler),
+            painter = painterResource(OurImages.Logo),
             contentDescription = "Quizzler logo",
             modifier = Modifier.size(160.dp)
         )
@@ -150,7 +152,9 @@ fun CreateQuizScreen(navController: NavController) {
                 Text(
                     "Matematika",
                     fontWeight = if (!isPhysics) FontWeight.ExtraBold else FontWeight.Normal,
-                    fontSize = 18.sp
+                    fontSize = 18.sp,
+                    color = OurColors.Text
+
                 )
                 Switch(
                     checked = isPhysics,
@@ -170,7 +174,8 @@ fun CreateQuizScreen(navController: NavController) {
                 Text(
                     "Fizika",
                     fontWeight = if (isPhysics) FontWeight.ExtraBold else FontWeight.Normal,
-                    fontSize = 18.sp
+                    fontSize = 18.sp,
+                    color = OurColors.Text
                 )
             }
         }
@@ -182,7 +187,8 @@ fun CreateQuizScreen(navController: NavController) {
                 text = "Razred",
                 fontWeight = FontWeight.Bold,
                 fontSize = 15.sp,
-                modifier = Modifier.padding(bottom = 4.dp)
+                modifier = Modifier.padding(bottom = 4.dp),
+                color = OurColors.Text
             )
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 grades.forEach { g ->
@@ -204,7 +210,7 @@ fun CreateQuizScreen(navController: NavController) {
                             "$g",
                             fontWeight = FontWeight.Bold,
                             fontSize = 18.sp,
-                            color = (if (g == grade) OurColors.Blue else OurColors.Black)
+                            color = (if (g == grade) OurColors.Blue else OurColors.Text)
                         )
                     }
                 }
@@ -218,7 +224,8 @@ fun CreateQuizScreen(navController: NavController) {
                 text = "Težavnost",
                 fontWeight = FontWeight.Bold,
                 fontSize = 15.sp,
-                modifier = Modifier.padding(bottom = 4.dp)
+                modifier = Modifier.padding(bottom = 4.dp),
+                color=OurColors.Text
             )
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 (1..3).forEach { d ->
@@ -240,7 +247,7 @@ fun CreateQuizScreen(navController: NavController) {
                             "$d",
                             fontWeight = FontWeight.Bold,
                             fontSize = 18.sp,
-                            color = (if (d == difficulty) OurColors.Blue else OurColors.Black)
+                            color = (if (d == difficulty) OurColors.Blue else OurColors.Text)
                         )
                     }
                 }
@@ -255,6 +262,7 @@ fun CreateQuizScreen(navController: NavController) {
                     text = "Vključi nižje razrede",
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp,
+                    color=OurColors.Text
                 )
                 Switch(
                     checked = includeLowerGrades,
@@ -296,7 +304,7 @@ fun CreateQuizScreen(navController: NavController) {
                 shape = RoundedCornerShape(20.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = OurColors.Blue,
-                    contentColor = OurColors.White,
+                    contentColor = OurColors.Surface,
                     disabledContainerColor = OurColors.LightGray,
                     disabledContentColor = OurColors.Gray
                 ),
@@ -316,7 +324,9 @@ fun CreateQuizScreen(navController: NavController) {
                     Text(
                         text = if (loading) "Ustvarjanje..." else "Ustvari kviz",
                         fontWeight = FontWeight.ExtraBold,
-                        fontSize = 18.sp
+                        fontSize = 18.sp,
+                        color=OurColors.Text
+
                     )
                 }
             }

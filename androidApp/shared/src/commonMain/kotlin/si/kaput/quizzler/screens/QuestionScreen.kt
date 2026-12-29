@@ -100,14 +100,14 @@ fun QuestionContent(
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(20.dp))
-                .background(OurColors.White)
+                .background(OurColors.Surface)
                 .border(1.dp, OurColors.LightGray,RoundedCornerShape(20.dp))
                 .padding(20.dp)
 
         ) {
             Text(
                 state.question,
-                color = OurColors.Black,
+                color = OurColors.Text,
                 fontFamily = font,
                 fontWeight = FontWeight.Black,
                 fontSize = 26.sp,
@@ -118,7 +118,7 @@ fun QuestionContent(
 
         Text(
             "Rezultat: ${state.score?.toString() ?: "0"}",
-            color = OurColors.Black,
+            color = OurColors.Text,
             fontFamily = font,
             fontWeight = FontWeight.Black,
             fontSize = 18.sp,
@@ -141,7 +141,7 @@ fun QuestionContent(
             shape = RoundedCornerShape(20.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = OurColors.Blue,
-                contentColor = OurColors.White,
+                contentColor = OurColors.Surface,
                 disabledContainerColor = OurColors.LightGray,
                 disabledContentColor = OurColors.Gray
             ),

@@ -47,7 +47,7 @@ fun FinalResultsScreen(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(
-            Modifier.clip(RoundedCornerShape(50)).background(OurColors.White)
+            Modifier.clip(RoundedCornerShape(50)).background(OurColors.Surface)
                 .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
             Text(
@@ -57,7 +57,7 @@ fun FinalResultsScreen(
         }
 
         Spacer(Modifier.height(16.dp))
-        Text("Končni rezultati ", fontSize = 36.sp, fontWeight = FontWeight.Black, color = OurColors.Black, fontFamily = font)
+        Text("Končni rezultati ", fontSize = 36.sp, fontWeight = FontWeight.Black, color = OurColors.Text, fontFamily = font)
         Text("${myRank ?: "-"}. mesto", fontSize = 20.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(32.dp))
 
@@ -145,7 +145,7 @@ private fun PodiumStep(
                 .background(color),
             contentAlignment = Alignment.Center
         ) {
-            Text("$rank", fontSize = 40.sp, fontWeight = FontWeight.Black, color = OurColors.White)
+            Text("$rank", fontSize = 40.sp, fontWeight = FontWeight.Black, color = OurColors.Surface)
         }
     }
 }

@@ -42,6 +42,7 @@ import org.jetbrains.compose.resources.painterResource
 import quizzler.shared.generated.resources.Res
 import quizzler.shared.generated.resources.logo_quizzler
 import si.kaput.quizzler.OurColors
+import si.kaput.quizzler.OurImages
 import si.kaput.quizzler.components.NameInput
 import si.kaput.quizzler.components.QuizCodeInput
 import si.kaput.quizzler.navigation.QuestionRoute
@@ -69,8 +70,9 @@ fun JoinQuizScreen(navController: NavController) {
 
     Column(
         modifier = Modifier
-            .safeContentPadding()
-            .fillMaxSize(),
+            .fillMaxSize()
+            .background(OurColors.Background)
+            .safeContentPadding(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Row(
@@ -79,7 +81,7 @@ fun JoinQuizScreen(navController: NavController) {
             verticalAlignment = Alignment.CenterVertically,
         ){
             Image(
-                painter = painterResource(Res.drawable.logo_quizzler),
+                painter = painterResource(OurImages.Logo),
                 contentDescription = "Quizzler logo",
                 modifier = Modifier.size(160.dp)
             )
@@ -110,7 +112,7 @@ fun JoinQuizScreen(navController: NavController) {
                     shape = RoundedCornerShape(20.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = OurColors.Blue,
-                        contentColor = OurColors.White,
+                        contentColor = OurColors.Surface,
                         disabledContainerColor = OurColors.LightGray,
                         disabledContentColor = OurColors.Gray
                     ),
@@ -140,13 +142,15 @@ fun JoinQuizScreen(navController: NavController) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                             contentDescription = null,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(20.dp),
+                            tint = OurColors.Surface
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = if (loading) "Pridruževanje..." else "Pridruži se",
                             fontWeight = FontWeight.ExtraBold,
-                            fontSize = 18.sp
+                            fontSize = 18.sp,
+                            color = OurColors.Text
                         )
                     }
                 }

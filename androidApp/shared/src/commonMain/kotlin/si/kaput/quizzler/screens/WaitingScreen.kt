@@ -161,7 +161,7 @@ fun WaitingScreen(navController: NavController, quizCode: Int) {
             shape = RoundedCornerShape(20.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = OurColors.Blue,
-                contentColor = OurColors.White,
+                contentColor = OurColors.Surface,
                 disabledContainerColor = OurColors.LightGray,
                 disabledContentColor = OurColors.Gray
             ),
