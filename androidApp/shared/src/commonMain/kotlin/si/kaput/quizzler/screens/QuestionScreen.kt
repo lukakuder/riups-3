@@ -17,8 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -43,11 +41,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import si.kaput.quizzler.OurColors
 import si.kaput.quizzler.common.Question
-import si.kaput.quizzler.components.TextInput
 import si.kaput.quizzler.currentTimeMillis
 import si.kaput.quizzler.network.QuizSocket
 import si.kaput.quizzler.network.QuizSocket.playerName
-import si.kaput.quizzler.network.SocketQuestionDto
 import si.kaput.quizzler.nunito
 import si.kaput.quizzler.components.ShortAnswerQuestionContent
 import si.kaput.quizzler.components.ChoiceQuestionContent
@@ -64,6 +60,8 @@ data class QuestionState(
     val playerName: String? = null,
     val score: Int? = null,
     val submittedAnswer: String? = null,
+    val answeredCount: Int,
+    val totalPlayers: Int,
 )
 @Composable
 fun QuestionContent(
@@ -134,6 +132,17 @@ fun QuestionContent(
             fontWeight = FontWeight.Black,
             fontSize = 18.sp,
         )
+        Text(
+            if (state.totalPlayers > 0) {
+                "Odgovorilo: ${state.answeredCount} / ${state.totalPlayers}"
+            } else {
+                "Odgovorilo: ${state.answeredCount}"
+            },
+            color = OurColors.Gray,
+            fontFamily = font,
+            fontWeight = FontWeight.Bold,
+            fontSize = 15.sp,
+        )
 
         Spacer(Modifier.height(10.dp))
 
@@ -187,6 +196,8 @@ fun QuestionScreen(code: Int, navController: NavController) {
     var score by remember { mutableStateOf<Int?>(null) }
     var pendingScore by remember { mutableStateOf<Int?>(null) }
     var showLeaderboard by remember { mutableStateOf(false) }
+    val answeredCount by QuizSocket.answerCount.collectAsState()
+    val players by QuizSocket.players.collectAsState()
 
     LaunchedEffect(quizStartsAt, question) {
         val startsAt = quizStartsAt ?: return@LaunchedEffect
@@ -249,6 +260,8 @@ fun QuestionScreen(code: Int, navController: NavController) {
                     totalSeconds = q.availableTime,
                     submittedAnswer = submitted,
                     score = score,
+                    answeredCount = answeredCount,
+                    totalPlayers = players.size,
                 ),
                 onSubmit = { text ->
                     scope.launch {
