@@ -19,7 +19,7 @@
 }
 
 .solution strong {
-  color: #1f7a3d;
+  color: var(--color-success-text);
 }
 
 .form {
@@ -33,7 +33,7 @@
   min-width: 0;
   flex: 1;
   padding: 0.7rem 0.9rem;
-  border: 1px solid rgb(40, 45, 55, 0.22);
+  border: 1px solid var(--color-border);
   border-radius: 0.75rem;
   background: var(--color-surface);
   color: var(--color-text);
@@ -43,17 +43,17 @@
 
 .input:focus {
   border-color: var(--color-primary);
-  outline: 2px solid rgba(69, 105, 212, 0.25);
+  outline: 2px solid color-mix(in srgb, var(--color-primary) 25%, transparent);
 }
 
 .right {
-  border-color: #9acfac;
-  background: #e6f4ea;
-  color: #1f7a3d;
+  border-color: var(--color-success-border);
+  background: var(--color-success-bg);
+  color: var(--color-success-text);
 }
 
 .wrong {
-  border-color: #e4a0a5;
-  background: #fbe9e9;
-  color: #b3261e;
+  border-color: var(--color-danger-muted);
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
 }

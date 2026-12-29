@@ -20,6 +20,8 @@
   padding: 0.6rem 0.8rem;
   border: 1px solid var(--color-border);
   border-radius: 0.75rem;
+  background: var(--color-surface);
+  color: var(--color-text);
   font: inherit;
 }
 
@@ -32,7 +34,7 @@
   border: 0;
   border-radius: 999px;
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-surface);
   font-size: 0.8rem;
   font-weight: 700;
 }
@@ -72,7 +74,7 @@
   border: 0;
   border-radius: 999px;
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-surface);
   cursor: pointer;
   font-size: 0.74rem;
   font-weight: 800;
@@ -89,7 +91,7 @@
 
 .challengeError {
   margin: 0;
-  color: #8c1d18;
+  color: var(--color-danger-text);
   font-size: 0.8rem;
 }
 
@@ -122,7 +124,7 @@
   border: 1px solid var(--color-border);
   border-radius: 1.25rem;
   background: var(--color-surface);
-  box-shadow: 0 1.25rem 3.5rem rgba(20, 37, 74, 0.22);
+  box-shadow: var(--shadow-panel);
   color: var(--color-text);
 }
 
@@ -134,7 +136,7 @@
 
 .block + .block {
   padding-top: 0.75rem;
-  border-top: 1px solid #d5dcec;
+  border-top: 1px solid var(--color-border);
 }
 
 .search:hover,

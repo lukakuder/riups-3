@@ -7,23 +7,23 @@
   gap: 1rem;
   width: 100%;
   padding: 1rem 1.25rem;
-  box-shadow: 0 0.75rem 2rem rgb(20 37 74 / 18%);
+  box-shadow: var(--shadow-panel);
   text-align: center;
 }
 
 .correct {
-  border-color: #9acfac;
-  background: #e6f4ea;
+  border-color: var(--color-success-border);
+  background: var(--color-success-bg);
 }
 
 .close {
-  border-color: #e5c76b;
-  background: #fff5d6;
+  border-color: color-mix(in srgb, var(--color-focus) 75%, var(--color-border));
+  background: color-mix(in srgb, var(--color-focus) 22%, var(--color-surface));
 }
 
 .incorrect {
-  border-color: #e4a0a5;
-  background: #fbe9e9;
+  border-color: var(--color-danger-muted);
+  background: var(--color-danger-bg);
 }
 
 .content {
@@ -81,5 +81,4 @@
   .fact {
     font-size: 0.72rem;
   }
-
 }

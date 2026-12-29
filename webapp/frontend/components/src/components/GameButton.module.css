@@ -33,7 +33,7 @@
 }
 
 .stop {
-  background: #b9414b;
+  background: var(--color-danger-text);
 }
 
 .help {
@@ -45,13 +45,13 @@
 }
 
 .stop:hover {
-  background: #96313a;
+  background: color-mix(in srgb, var(--color-danger-text) 82%, var(--color-text-strong));
 }
 
 .button:disabled,
 .button:disabled:hover {
   transform: none;
-  background: #aeb8d0;
+  background: color-mix(in srgb, var(--color-muted) 55%, var(--color-surface));
   cursor: not-allowed;
 }
 

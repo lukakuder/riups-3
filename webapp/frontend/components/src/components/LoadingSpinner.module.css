@@ -8,8 +8,8 @@
 .loading-spinner__indicator {
   width: 5rem;
   height: 5rem;
-  border: 0.3rem solid #d1d5db;
-  border-top-color: #2563eb;
+  border: 0.3rem solid var(--color-border);
+  border-top-color: var(--color-primary);
   border-radius: 50%;
   animation: loading-spinner-rotate 0.8s linear infinite;
 }
