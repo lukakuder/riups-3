@@ -1,5 +1,6 @@
 package si.kaput.quizzler.screens
 
+import si.kaput.quizzler.network.QuizQuestionDto
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -73,7 +74,7 @@ fun CreateQuizScreen(navController: NavController) {
 
     val grades = if (isPhysics) QuizSubject.PHYSICS.difficulties else QuizSubject.MATH.difficulties
     val count = questionCount.toIntOrNull()
-    val canStart = !loading && name.isNotBlank() && count != null && count >= 1 && count <= MAX_QUESTIONS
+    val canStart = !loading && name.isNotBlank() && playerName.isNotBlank() && count != null && count >= 1 && count <= MAX_QUESTIONS
 
     fun createQuiz() {
         val selectedCount = count ?: return
@@ -83,14 +84,19 @@ fun CreateQuizScreen(navController: NavController) {
             error = null
 
             val quiz = try {
+                val generatedQuestions = List(selectedCount) { index ->
+                    QuizQuestionDto(
+                        title = "Vprašanje ${index + 1}",
+                        prompt = "Katero je glavno mesto Slovenije?",
+                        answer = "Ljubljana",
+                        availableTime = 30
+                    )
+                }
+
                 Api.createQuiz(
                     CreateQuizRequest(
                         name = name.trim(),
-                        subject = (if (isPhysics) QuizSubject.PHYSICS else QuizSubject.MATH).value,
-                        grade = grade,
-                        difficulty = difficulty,
-                        questionNumber = selectedCount,
-                        difficultyMode = if (includeLowerGrades) "progressive" else "fixed",
+                        questions = generatedQuestions
                     )
                 )
             } catch (e: Exception) {

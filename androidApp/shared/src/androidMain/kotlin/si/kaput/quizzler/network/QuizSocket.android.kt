@@ -54,13 +54,25 @@ actual object QuizSocket {
                 _isGameOver.value = false
             }
             s.on("question") { args ->
-                val obj = args.firstOrNull() as? JSONObject ?: return@on
+                val raw = args.firstOrNull()
+                println("RAW question: $raw")
+                val obj = raw as? JSONObject ?: return@on
+
+                val optionsJson = obj.optJSONArray("options")
+                val parsedOptions = if (optionsJson != null) {
+                    List(optionsJson.length()) { i -> optionsJson.optString(i) }
+                } else {
+                    emptyList()
+                }
+
                 _question.value = Question(
                     title = obj.optString("title"),
                     content = obj.optString("content"),
                     availableTime = obj.optInt("available_time"),
                     index = obj.optInt("index"),
-                    total = obj.optInt("total")
+                    total = obj.optInt("total"),
+                    kind = obj.optString("kind", "text"),
+                    options = parsedOptions
                 )
             }
             s.on("question_end") { args ->

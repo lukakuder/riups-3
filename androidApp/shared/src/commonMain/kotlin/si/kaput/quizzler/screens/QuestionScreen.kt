@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,13 +42,17 @@ import androidx.navigation.NavController
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import si.kaput.quizzler.OurColors
+import si.kaput.quizzler.common.Question
+import si.kaput.quizzler.components.TextInput
 import si.kaput.quizzler.currentTimeMillis
 import si.kaput.quizzler.network.QuizSocket
-import si.kaput.quizzler.nunito
-import kotlin.time.Duration.Companion.milliseconds
-import si.kaput.quizzler.components.TextInput
 import si.kaput.quizzler.network.QuizSocket.playerName
-
+import si.kaput.quizzler.network.SocketQuestionDto
+import si.kaput.quizzler.nunito
+import si.kaput.quizzler.components.ShortAnswerQuestionContent
+import si.kaput.quizzler.components.ChoiceQuestionContent
+import si.kaput.quizzler.components.MapQuestionContent
+import kotlin.time.Duration.Companion.milliseconds
 
 data class QuestionState(
     val questionNumber: Int,
@@ -62,31 +67,38 @@ data class QuestionState(
 )
 @Composable
 fun QuestionContent(
+    question: Question,
     state: QuestionState,
     onSubmit: (String) -> Unit,
-
 ) {
     val font = nunito()
-    var answer by remember(state.question) { mutableStateOf("") }
-    val playerName by QuizSocket.playerName.collectAsState()
+    var answer by remember(state.questionNumber, state.question) { mutableStateOf("") }
+    var selectedAnswer by remember(state.questionNumber, state.question) { mutableStateOf("") }
+    var latInput by remember(state.questionNumber, state.question) { mutableStateOf("") }
+    var lngInput by remember(state.questionNumber, state.question) { mutableStateOf("") }
 
     Column(
-        Modifier.fillMaxSize().background(OurColors.Background).safeDrawingPadding().padding(24.dp)
-    ){
+        Modifier
+            .fillMaxSize()
+            .background(OurColors.Background)
+            .safeDrawingPadding()
+            .padding(24.dp),
+    ) {
         Row(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
-        ){
-            Bubble(OurColors.TransparentBlue){
+        ) {
+            Bubble(OurColors.TransparentBlue) {
                 Text(
                     "Vprašanje ${state.questionNumber} / ${state.totalQuestions}",
                     color = OurColors.Blue,
                     fontFamily = font,
-                    fontWeight = FontWeight.ExtraBold, fontSize = 13.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 13.sp,
                 )
             }
-            Bubble(OurColors.TransparentYellow){
+            Bubble(OurColors.TransparentYellow) {
                 Box(Modifier.size(9.dp).clip(CircleShape).background(OurColors.Yellow))
                 Spacer(Modifier.width(8.dp))
                 Text(
@@ -101,9 +113,8 @@ fun QuestionContent(
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(20.dp))
                 .background(OurColors.White)
-                .border(1.dp, OurColors.LightGray,RoundedCornerShape(20.dp))
-                .padding(20.dp)
-
+                .border(1.dp, OurColors.LightGray, RoundedCornerShape(20.dp))
+                .padding(20.dp),
         ) {
             Text(
                 state.question,
@@ -126,30 +137,38 @@ fun QuestionContent(
 
         Spacer(Modifier.height(10.dp))
 
-        TextInput(
-            label = "Tvoj odgovor",
-            value = answer,
-            onValueChange = { answer = it },
-            placeholder = "Vpiši svoj odgovor",
-            readOnly = state.submittedAnswer != null || state.secondsLeft <= 0
-        )
-        Spacer(Modifier.height(16.dp))
-        Button(
-            onClick = { onSubmit(answer.trim())},
-            enabled = answer.isNotBlank() && state.submittedAnswer == null,
-            modifier = Modifier.fillMaxWidth().height(58.dp),
-            shape = RoundedCornerShape(20.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = OurColors.Blue,
-                contentColor = OurColors.White,
-                disabledContainerColor = OurColors.LightGray,
-                disabledContentColor = OurColors.Gray
-            ),
-        ){
-            Text(if (state.submittedAnswer == null) "Oddaj odgovor" else "Odgovor oddan",
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 18.sp
-            )
+        when (question.kind) {
+            "choice" -> {
+                ChoiceQuestionContent(
+                    options = question.options,
+                    selectedOption = selectedAnswer,
+                    onSelectOption = { selectedAnswer = it },
+                    submittedAnswer = state.submittedAnswer,
+                    secondsLeft = state.secondsLeft,
+                    onSubmit = { onSubmit(selectedAnswer) },
+                )
+            }
+            "map" -> {
+                MapQuestionContent(
+                    latInput = latInput,
+                    onLatChange = { latInput = it },
+                    lngInput = lngInput,
+                    onLngChange = { lngInput = it },
+                    submittedAnswer = state.submittedAnswer,
+                    secondsLeft = state.secondsLeft,
+                    onSubmitJson = { jsonPayload -> onSubmit(jsonPayload) },
+                )
+            }
+            else -> {
+                println("DEBUG question: kind='${question.kind}', title='${question.title}', options=${question.options}")
+                ShortAnswerQuestionContent(
+                    answer = answer,
+                    onAnswerChange = { answer = it },
+                    submittedAnswer = state.submittedAnswer,
+                    secondsLeft = state.secondsLeft,
+                    onSubmit = { onSubmit(answer.trim()) },
+                )
+            }
         }
     }
 }
@@ -218,29 +237,31 @@ fun QuestionScreen(code: Int, navController: NavController) {
     }
     if (showLeaderboard) {
         LeaderboardScreen(q.index, q.total, playerName)
-    }
-    else{
-        QuestionContent(
-            state = QuestionState(
-                questionNumber = q.index,
-                totalQuestions = q.total,
-                question = q.content,
-                secondsLeft = secondsLeft,
-                totalSeconds = q.availableTime,
-                submittedAnswer = submitted,
-                score = score
-            ),
-            onSubmit = { text ->
-                scope.launch {
-                    QuizSocket.answer(code.toString(), text)
-                        .onSuccess { result ->
-                            submitted = text
-                            pendingScore = result.score
-                            if (secondsLeft <= 0) score = result.score
-                        }
-                }
-            },
-        )
+    } else {
+        key(q.index) {
+            QuestionContent(
+                question = q,
+                state = QuestionState(
+                    questionNumber = q.index,
+                    totalQuestions = q.total,
+                    question = q.content,
+                    secondsLeft = secondsLeft,
+                    totalSeconds = q.availableTime,
+                    submittedAnswer = submitted,
+                    score = score,
+                ),
+                onSubmit = { text ->
+                    scope.launch {
+                        QuizSocket.answer(code.toString(), answer = text)
+                            .onSuccess { result ->
+                                submitted = text
+                                pendingScore = result.score
+                                if (secondsLeft <= 0) score = result.score
+                            }
+                    }
+                },
+            )
+        }
     }
 }
 
@@ -260,13 +281,12 @@ private fun CountdownContent(seconds: Int) {
     }
 }
 
-
 @Composable
 private fun Bubble(
     background: Color,
     radius: Dp = 14.dp,
     content: @Composable RowScope.() -> Unit
-){
+) {
     Row(
         Modifier.clip(RoundedCornerShape(radius)).background(background).padding(horizontal = 12.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
