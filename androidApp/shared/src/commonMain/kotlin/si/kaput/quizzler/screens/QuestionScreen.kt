@@ -87,20 +87,21 @@ fun QuestionContent(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Bubble(OurColors.TransparentBlue) {
+            Bubble(OurColors.AccentSubtle) {
                 Text(
                     "Vprašanje ${state.questionNumber} / ${state.totalQuestions}",
-                    color = OurColors.Blue,
+                    color = OurColors.Primary,
                     fontFamily = font,
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = 13.sp,
                 )
             }
-            Bubble(OurColors.TransparentYellow) {
-                Box(Modifier.size(9.dp).clip(CircleShape).background(OurColors.Yellow))
+            Bubble(OurColors.JoinCardSubtle) {
+                Box(Modifier.size(9.dp).clip(CircleShape).background(OurColors.JoinCard))
                 Spacer(Modifier.width(8.dp))
                 Text(
                     formatTime(state.secondsLeft),
+                    color = OurColors.White
                 )
             }
         }
@@ -110,13 +111,13 @@ fun QuestionContent(
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(20.dp))
-                .background(OurColors.White)
-                .border(1.dp, OurColors.LightGray, RoundedCornerShape(20.dp))
+                .background(OurColors.Surface)
+                .border(1.dp, OurColors.TextSecondary, RoundedCornerShape(20.dp))
                 .padding(20.dp),
         ) {
             Text(
                 state.question,
-                color = OurColors.Black,
+                color = OurColors.Text,
                 fontFamily = font,
                 fontWeight = FontWeight.Black,
                 fontSize = 26.sp,
@@ -127,7 +128,7 @@ fun QuestionContent(
 
         Text(
             "Rezultat: ${state.score?.toString() ?: "0"}",
-            color = OurColors.Black,
+            color = OurColors.Text,
             fontFamily = font,
             fontWeight = FontWeight.Black,
             fontSize = 18.sp,
@@ -286,7 +287,7 @@ private fun CountdownContent(seconds: Int) {
     ) {
         Text(
             text = seconds.toString(),
-            color = OurColors.Blue,
+            color = OurColors.Primary,
             fontFamily = nunito(),
             fontWeight = FontWeight.Black,
             fontSize = 72.sp

@@ -31,7 +31,7 @@ import io.socket.client.IO
 import io.socket.client.Socket
 
 // TODO: dodaj .env
-private const val SERVER_URL = "http://10.0.2.2:3000"
+private const val SERVER_URL = "http://10.0.2.2:8080"
 private const val LOCAL_NETWORK_PERMISSION = "android.permission.ACCESS_LOCAL_NETWORK"
 
 fun hasLocalNetwork(context: Context): Boolean =

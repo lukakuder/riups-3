@@ -14,6 +14,7 @@ import si.kaput.quizzler.screens.CreateQuizScreen
 import si.kaput.quizzler.screens.HomeScreen
 import si.kaput.quizzler.screens.JoinQuizScreen
 import si.kaput.quizzler.screens.LoginScreen
+import si.kaput.quizzler.screens.ProfileScreen
 import si.kaput.quizzler.screens.QuestionScreen
 import si.kaput.quizzler.screens.WaitingScreen
 
@@ -46,6 +47,9 @@ fun App() {
             }
             composable(Routes.LOGIN) {
                 LoginScreen(navController)
+            }
+            composable(Routes.PROFILE) {
+                ProfileScreen(navController)
             }
         }
     }

@@ -4,6 +4,8 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.bearerAuth
+import io.ktor.client.request.get
+import io.ktor.client.request.patch
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
@@ -40,6 +42,24 @@ data class UserDto(
 data class AuthResponse(
     val token: String,
     val user: UserDto? = null,
+)
+@Serializable
+data class EditProfileRequest(
+    val email: String,
+    val username: String,
+)
+
+@Serializable
+data class UserResponse(
+    val user: UserDto? = null,
+)
+@Serializable
+data class PreferencesResponse(
+    val theme: String? = null,
+)
+@Serializable
+data class UpdatePreferencesRequest(
+    val theme: String,
 )
 object Api {
     var authToken: String? = null
@@ -96,5 +116,42 @@ object Api {
     fun logout() {
         authToken = null
         currentUser = null
+    }
+
+    suspend fun getUser(): UserDto? {
+        val response: UserResponse = client.get("$BASE_URL/api/auth/me") {
+            authToken?.let { bearerAuth(it) }
+        }.body()
+        currentUser = response.user
+        return response.user
+    }
+
+    suspend fun editProfile(email: String, username: String): UserDto? {
+        val response: UserResponse = client.patch("$BASE_URL/api/auth/edit") {
+            contentType(ContentType.Application.Json)
+            authToken?.let { bearerAuth(it) }
+            setBody(
+                EditProfileRequest(
+                    email = email.trim(),
+                    username = username.trim(),
+                )
+            )
+        }.body()
+        currentUser = response.user
+        return response.user
+    }
+    suspend fun getPreferences(userId: String): String? {
+        val response: PreferencesResponse = client.get("$BASE_URL/api/users/$userId/preferences") {
+            authToken?.let { bearerAuth(it) }
+        }.body()
+        return response.theme
+    }
+    suspend fun updatePreferences(userId: String, theme: String): String? {
+        val response: PreferencesResponse = client.patch("$BASE_URL/api/users/$userId/preferences") {
+            contentType(ContentType.Application.Json)
+            authToken?.let { bearerAuth(it) }
+            setBody(UpdatePreferencesRequest(theme = theme))
+        }.body()
+        return response.theme
     }
 }

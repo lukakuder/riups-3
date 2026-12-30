@@ -24,20 +24,26 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.NavController
 import org.jetbrains.compose.resources.painterResource
-import quizzler.shared.generated.resources.Res
-import quizzler.shared.generated.resources.logo_quizzler
 import si.kaput.quizzler.OurColors
 import si.kaput.quizzler.navigation.Routes
 import si.kaput.quizzler.network.Api
+import androidx.navigation.NavController
+import si.kaput.quizzler.OurImages
 import si.kaput.quizzler.nunito
 
 @Composable
 fun HomeScreen(
     navController: NavController,
 ) {
-    val onLoginClick = {navController.navigate(Routes.LOGIN)}
+    val onLoginClick = {
+        val destination = if (Api.authToken != null || Api.currentUser != null) {
+            Routes.PROFILE
+        } else {
+            Routes.LOGIN
+        }
+        navController.navigate(destination)
+    }
     val font = nunito()
     val loggedInLabel = Api.currentUser?.username ?: Api.currentUser?.email
 
@@ -50,7 +56,7 @@ fun HomeScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Image(
-                painter = painterResource(Res.drawable.logo_quizzler),
+                painter = painterResource(OurImages.Logo),
                 contentDescription = "Quizzler logo",
                 modifier = Modifier.size(160.dp)
             )
@@ -63,6 +69,7 @@ fun HomeScreen(
                     fontFamily = font,
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
+                    color = OurColors.Text
                 )
             }
         }
@@ -70,6 +77,7 @@ fun HomeScreen(
             "Ustvari kviz.\nIzzovi svoje prijatelje.",
             fontSize = 32.sp,
             lineHeight = 38.sp,
+            color=OurColors.Text,
             fontWeight = FontWeight.ExtraBold,
         )
         Spacer(Modifier.height(50.dp))
@@ -77,8 +85,8 @@ fun HomeScreen(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text("Kaj boš izbral?", fontFamily = font, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+        ){
+            Text("Kaj boš izbral?", fontFamily = font, fontWeight = FontWeight.Bold, fontSize = 20.sp, color=OurColors.Text)
         }
         Spacer(Modifier.height(12.dp))
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -86,9 +94,9 @@ fun HomeScreen(
                 "Pridružitev z kodo",
                 "Pridruži se svojim prijateljem z uporabo prijavne kode.",
                 "#",
-                OurColors.Yellow,
-                OurColors.DarkYellow,
-                OurColors.Black,
+                OurColors.JoinCard,
+                OurColors.JoinCardPressed,
+                OurColors.Text,
                 onClick = {
                     navController.navigate(Routes.JOIN_QUIZ)
                 }
@@ -97,9 +105,9 @@ fun HomeScreen(
                 "Ustvari kviz",
                 "Izberi predlogo za kviz in povabi svoje prijatelje",
                 "+",
-                OurColors.Green,
-                OurColors.DarkGreen,
-                OurColors.Black,
+                OurColors.CreateQuizCard,
+                OurColors.CreateQuizCardPressed,
+                OurColors.Text,
                 onClick = {
                     navController.navigate(Routes.CREATE_QUIZ)
                 }
@@ -130,7 +138,7 @@ private fun Card(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Box(
-                Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(Color.White),
+                Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(OurColors.Background),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(

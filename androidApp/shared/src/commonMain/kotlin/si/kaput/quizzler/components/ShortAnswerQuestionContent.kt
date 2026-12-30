@@ -40,9 +40,9 @@ fun ShortAnswerQuestionContent(
         modifier = Modifier.fillMaxWidth().height(58.dp),
         shape = RoundedCornerShape(20.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = OurColors.Blue,
+            containerColor = OurColors.Primary,
             contentColor = OurColors.White,
-            disabledContainerColor = OurColors.LightGray,
+            disabledContainerColor = OurColors.TextSecondary,
             disabledContentColor = OurColors.Gray,
         ),
     ) {

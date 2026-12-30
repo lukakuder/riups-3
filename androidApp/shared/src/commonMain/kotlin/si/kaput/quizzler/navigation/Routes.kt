@@ -7,6 +7,7 @@ object Routes {
     const val CREATE_QUIZ = "create"
     const val JOIN_QUIZ = "join"
     const val LOGIN = "login"
+    const val PROFILE = "profile"
 }
 
 @Serializable
