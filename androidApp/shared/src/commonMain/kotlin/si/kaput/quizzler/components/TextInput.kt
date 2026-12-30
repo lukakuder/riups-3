@@ -10,7 +10,6 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -51,8 +50,8 @@ fun TextInput(
             colors = OutlinedTextFieldDefaults.colors(
                 focusedContainerColor = OurColors.Surface,
                 unfocusedContainerColor = OurColors.Surface,
-                unfocusedBorderColor = OurColors.LightGray,
-                focusedBorderColor = OurColors.Blue
+                unfocusedBorderColor = OurColors.TextSecondary,
+                focusedBorderColor = OurColors.Primary
             ),
         )
     }

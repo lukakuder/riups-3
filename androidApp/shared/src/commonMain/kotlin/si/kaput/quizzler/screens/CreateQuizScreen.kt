@@ -37,7 +37,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -45,8 +44,6 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
-import quizzler.shared.generated.resources.Res
-import quizzler.shared.generated.resources.logo_quizzler
 import si.kaput.quizzler.OurColors
 import si.kaput.quizzler.OurImages
 import si.kaput.quizzler.common.QuizSubject
@@ -170,11 +167,11 @@ fun CreateQuizScreen(navController: NavController) {
                     },
                     modifier = Modifier.padding(horizontal = 12.dp),
                     colors = SwitchDefaults.colors(
-                        checkedThumbColor = OurColors.Blue,
-                        checkedTrackColor = OurColors.LightGray,
-                        uncheckedThumbColor = OurColors.Blue,
-                        uncheckedTrackColor = OurColors.LightGray,
-                        uncheckedBorderColor = OurColors.LightGray,
+                        checkedThumbColor = OurColors.Primary,
+                        checkedTrackColor = OurColors.TextSecondary,
+                        uncheckedThumbColor = OurColors.Primary,
+                        uncheckedTrackColor = OurColors.TextSecondary,
+                        uncheckedBorderColor = OurColors.TextSecondary,
                     ),
                 )
                 Text(
@@ -209,14 +206,14 @@ fun CreateQuizScreen(navController: NavController) {
                         RadioButton(
                             selected = grade == g,
                             onClick = null,
-                            colors = RadioButtonDefaults.colors(selectedColor = OurColors.Blue),
+                            colors = RadioButtonDefaults.colors(selectedColor = OurColors.Primary),
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(
                             "$g",
                             fontWeight = FontWeight.Bold,
                             fontSize = 18.sp,
-                            color = (if (g == grade) OurColors.Blue else OurColors.Text)
+                            color = (if (g == grade) OurColors.Primary else OurColors.Text)
                         )
                     }
                 }
@@ -246,14 +243,14 @@ fun CreateQuizScreen(navController: NavController) {
                         RadioButton(
                             selected = difficulty == d,
                             onClick = null,
-                            colors = RadioButtonDefaults.colors(selectedColor = OurColors.Blue),
+                            colors = RadioButtonDefaults.colors(selectedColor = OurColors.Primary),
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(
                             "$d",
                             fontWeight = FontWeight.Bold,
                             fontSize = 18.sp,
-                            color = (if (d == difficulty) OurColors.Blue else OurColors.Text)
+                            color = (if (d == difficulty) OurColors.Primary else OurColors.Text)
                         )
                     }
                 }
@@ -275,11 +272,11 @@ fun CreateQuizScreen(navController: NavController) {
                     onCheckedChange = { includeLowerGrades = it },
                     modifier = Modifier.padding(horizontal = 12.dp),
                     colors = SwitchDefaults.colors(
-                        checkedThumbColor = OurColors.Blue,
-                        checkedTrackColor = OurColors.LightGray,
-                        uncheckedThumbColor = OurColors.Blue,
-                        uncheckedTrackColor = OurColors.LightGray,
-                        uncheckedBorderColor = OurColors.LightGray,
+                        checkedThumbColor = OurColors.Primary,
+                        checkedTrackColor = OurColors.TextSecondary,
+                        uncheckedThumbColor = OurColors.Primary,
+                        uncheckedTrackColor = OurColors.TextSecondary,
+                        uncheckedBorderColor = OurColors.TextSecondary,
                     ),
                 )
             }
@@ -300,7 +297,7 @@ fun CreateQuizScreen(navController: NavController) {
                 .padding(top = 15.dp)
                 .height(56.dp)
                 .clip(RoundedCornerShape(20.dp))
-                .background(if (canStart) OurColors.Blue else OurColors.LightGray)
+                .background(if (canStart) OurColors.Primary else OurColors.TextSecondary)
         ) {
             Button(
                 modifier = Modifier
@@ -309,9 +306,9 @@ fun CreateQuizScreen(navController: NavController) {
                     .clip(RoundedCornerShape(20.dp)),
                 shape = RoundedCornerShape(20.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = OurColors.Blue,
+                    containerColor = OurColors.Primary,
                     contentColor = OurColors.Surface,
-                    disabledContainerColor = OurColors.LightGray,
+                    disabledContainerColor = OurColors.TextSecondary,
                     disabledContentColor = OurColors.Gray
                 ),
                 enabled = canStart,
@@ -339,6 +336,6 @@ fun CreateQuizScreen(navController: NavController) {
         }
 
         Spacer(Modifier.height(12.dp))
-        error?.let { Text("Napaka: $it", color = OurColors.Red) }
+        error?.let { Text("Napaka: $it", color = OurColors.Danger) }
     }
 }

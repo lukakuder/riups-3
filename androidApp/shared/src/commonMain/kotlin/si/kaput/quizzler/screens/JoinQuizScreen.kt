@@ -32,15 +32,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
-import quizzler.shared.generated.resources.Res
-import quizzler.shared.generated.resources.logo_quizzler
 import si.kaput.quizzler.OurColors
 import si.kaput.quizzler.OurImages
 import si.kaput.quizzler.components.NameInput
@@ -102,7 +99,7 @@ fun JoinQuizScreen(navController: NavController) {
                     .padding(top = 15.dp)
                     .height(56.dp)
                     .clip(RoundedCornerShape(20.dp))
-                    .background(if (!loading && code.isNotBlank() && name.isNotBlank()) OurColors.Blue else OurColors.LightGray)
+                    .background(if (!loading && code.isNotBlank() && name.isNotBlank()) OurColors.Primary else OurColors.TextSecondary)
             ) {
                 Button(
                     modifier = Modifier
@@ -111,9 +108,9 @@ fun JoinQuizScreen(navController: NavController) {
                         .clip(RoundedCornerShape(20.dp)),
                     shape = RoundedCornerShape(20.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = OurColors.Blue,
+                        containerColor = OurColors.Primary,
                         contentColor = OurColors.Surface,
-                        disabledContainerColor = OurColors.LightGray,
+                        disabledContainerColor = OurColors.TextSecondary,
                         disabledContentColor = OurColors.Gray
                     ),
                     enabled = !loading && code.isNotBlank() && name.isNotBlank() && !joined,
@@ -162,11 +159,12 @@ fun JoinQuizScreen(navController: NavController) {
             Text(
                 text = "Pridružili ste se kvizu! Počakajte na začetek.",
                 fontWeight = FontWeight.Bold,
-                fontSize = 18.sp
+                fontSize = 18.sp,
+                color=OurColors.Text
             )
         }
         error?.let {
-            Text("Error: $it")
+            Text("Error: $it", color = OurColors.Danger)
         }
     }
 

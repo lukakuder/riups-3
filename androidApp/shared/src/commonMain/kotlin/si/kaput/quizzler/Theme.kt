@@ -1,73 +1,115 @@
 package si.kaput.quizzler
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.runtime.staticCompositionLocalOf
-import org.jetbrains.compose.resources.DrawableResource
-import quizzler.shared.generated.resources.Res
-import quizzler.shared.generated.resources.logo_quizzler
-import quizzler.shared.generated.resources.logo_quizzler_dark
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.Font
+import quizzler.shared.generated.resources.Res
+import quizzler.shared.generated.resources.logo_quizzler
+import quizzler.shared.generated.resources.logo_quizzler_dark
 import quizzler.shared.generated.resources.nunito_black
 import quizzler.shared.generated.resources.nunito_bold
 import quizzler.shared.generated.resources.nunito_extrabold
 
+enum class ThemeMode {
+    System,
+    Light,
+    Dark,
+}
+
+var currentThemeMode by mutableStateOf(ThemeMode.Dark)
+    private set
+
+fun setThemeMode(mode: ThemeMode) {
+    currentThemeMode = mode
+}
+
+private val isDarkTheme: Boolean
+    @Composable @ReadOnlyComposable
+    get() = currentThemeMode == ThemeMode.Dark ||
+            (currentThemeMode == ThemeMode.System && isSystemInDarkTheme())
+
+val OurColors: Palette
+    @Composable @ReadOnlyComposable
+    get() = if (isDarkTheme) DarkPalette else LightPalette
+
+val OurImages: ThemeImages
+    @Composable @ReadOnlyComposable
+    get() = if (isDarkTheme) DarkImages else LightImages
+
+@Composable
+fun OurTheme(
+    content: @Composable () -> Unit,
+) {
+    content()
+}
+
 @Immutable
 data class Palette(
     val Background: Color = Color(0xFFFAFAFA),
-    val Surface: Color = Color.White,          // novo: ozadja kartic in vrstic
-    val Text: Color = Color.Black,             // novo: besedilo
-    val LightBlue: Color = Color(0xFFEFF6FF),
-    val Blue: Color = Color(0xFF0D6EFD),
+    val Surface: Color = Color.White,
+    val Text: Color = Color.Black,
+    val AccentContainer: Color = Color(0xFFEFF6FF),
+    val Primary: Color = Color(0xFF0D6EFD),
     val DarkBlue: Color = Color(0xFF0A58CA),
-    val TransparentBlue: Color = Color(0xFFE8F1FF),
-    val Yellow: Color = Color(0xFFFDB827),
-    val DarkYellow: Color = Color(0xFFD99A0B),
-    val TransparentYellow: Color = Color(0xFFFFF1CC),
-    val Green: Color = Color(0xFF06B472),
-    val DarkGreen: Color = Color(0xFF048A58),
-    val Red: Color = Color(0xFFE0304B),
-    val LightGray: Color = Color(0xFFE2E8F0),
+    val AccentSubtle: Color = Color(0xFFE8F1FF),
+    val JoinCard: Color = Color(0xFFFDB827),
+    val JoinCardPressed: Color = Color(0xFFD99A0B),
+    val JoinCardSubtle: Color = Color(0xFFFFF1CC),
+    val CreateQuizCard: Color = Color(0xFF06B472),
+    val CreateQuizCardPressed: Color = Color(0xFF048A58),
+    val Danger: Color = Color(0xFFE0304B),
+    val TextSecondary: Color = Color(0xFFE2E8F0),
     val Bronze: Color = Color(0xFFCD7F32),
     val Silver: Color = Color(0xFFB0BEC5),
     val Gold: Color = Color(0xFFD4AF37),
-    val Navy: Color = Color(0xFF1E293B),
+    val SurfaceElevated: Color = Color(0xFF1E293B),
     val Gray: Color = Color.Gray,
     val White: Color = Color.White,
     val Black: Color = Color.Black,
 )
-
-
 
 val LightPalette = Palette()
 
 val DarkPalette = Palette(
     Background = Color(0xFF0F1524),
     Surface = Color(0xFF161D30),
+    SurfaceElevated = Color(0xFF1E2740),
     Text = Color(0xFFE8ECF7),
-    LightBlue = Color(0xFF17233F),
-    Blue = Color(0xFF6B8CFF),
-    DarkBlue = Color(0xFF8AA4FF),
-    TransparentBlue = Color(0xFF1C2B52),
-    TransparentYellow = Color(0xFF3D3216),
-    LightGray = Color(0xFF2A3550),
+    TextSecondary = Color(0xFF9AA5BE),
+
+    Primary = Color(0xFF5B7CFA),
+    AccentContainer = Color(0xFF17233F),
+    AccentSubtle = Color(0xFF1C2B52),
+
+    JoinCard = Color(0xFFD99614),
+    JoinCardPressed = Color(0xFFB57A0B),
+    JoinCardSubtle = Color(0xFF362B12),
+
+    CreateQuizCard = Color(0xFF059660),
+    CreateQuizCardPressed = Color(0xFF04784D),
+
+    Danger = Color(0xFFC92A42),
 )
 
-val LocalPalette = staticCompositionLocalOf { DarkPalette }
+@Immutable
+data class ThemeImages(
+    val Logo: DrawableResource = Res.drawable.logo_quizzler,
+)
 
-object OurImages {
-    val Logo: DrawableResource
-        @Composable @ReadOnlyComposable
-        get() = if (LocalPalette.current == DarkPalette) Res.drawable.logo_quizzler_dark
-        else Res.drawable.logo_quizzler
-}
-val OurColors: Palette
-    @Composable @ReadOnlyComposable get() = LocalPalette.current
+val LightImages = ThemeImages()
 
+val DarkImages = ThemeImages(
+    Logo = Res.drawable.logo_quizzler_dark,
+)
 
 @Composable
 fun nunito() = FontFamily(

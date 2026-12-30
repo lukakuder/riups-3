@@ -1,7 +1,5 @@
 package si.kaput.quizzler.components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -14,8 +12,6 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.material3.Text
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -36,7 +32,7 @@ fun NameInput(
     val hash = name.hashCode().absoluteValue
     val bgColor = Color.hsl((hash % 60).toFloat(), 0.8f, 0.7f)
     val textColor = if (bgColor.luminance() > 0.5f) OurColors.Text else OurColors.Surface
-    val navyColor = OurColors.Navy
+    val navyColor = OurColors.SurfaceElevated
     Column(
         modifier = modifier
     ) {
@@ -63,8 +59,8 @@ fun NameInput(
             colors = OutlinedTextFieldDefaults.colors(
                 focusedContainerColor = OurColors.Surface,
                 unfocusedContainerColor = OurColors.Surface,
-                unfocusedBorderColor = OurColors.LightGray,
-                focusedBorderColor = OurColors.Blue
+                unfocusedBorderColor = OurColors.TextSecondary,
+                focusedBorderColor = OurColors.Primary
             ),
             leadingIcon = {
                 if(name.isNotEmpty()) {

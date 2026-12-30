@@ -41,9 +41,9 @@ fun ChoiceQuestionContent(
                     .height(54.dp),
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = if (isSelected) OurColors.Blue else OurColors.White,
+                    containerColor = if (isSelected) OurColors.Primary else OurColors.White,
                     contentColor = if (isSelected) OurColors.White else OurColors.Black,
-                    disabledContainerColor = if (isSelected) OurColors.Blue.copy(alpha = 0.7f) else OurColors.LightGray,
+                    disabledContainerColor = if (isSelected) OurColors.Primary.copy(alpha = 0.7f) else OurColors.TextSecondary,
                     disabledContentColor = if (isSelected) OurColors.White else OurColors.Gray,
                 ),
             ) {
@@ -67,9 +67,9 @@ fun ChoiceQuestionContent(
             .height(58.dp),
         shape = RoundedCornerShape(20.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = OurColors.Blue,
+            containerColor = OurColors.Primary,
             contentColor = OurColors.White,
-            disabledContainerColor = OurColors.LightGray,
+            disabledContainerColor = OurColors.TextSecondary,
             disabledContentColor = OurColors.Gray,
         ),
     ) {

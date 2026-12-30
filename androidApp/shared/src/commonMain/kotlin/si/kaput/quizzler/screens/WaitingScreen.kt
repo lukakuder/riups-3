@@ -86,7 +86,7 @@ fun WaitingScreen(navController: NavController, quizCode: Int) {
         Box(
             modifier = Modifier
                 .clip(RoundedCornerShape(20.dp))
-                .background(OurColors.LightBlue)
+                .background(OurColors.AccentContainer)
                 .padding(horizontal = 24.dp, vertical = 12.dp),
             contentAlignment = Alignment.Center
         ) {
@@ -95,7 +95,7 @@ fun WaitingScreen(navController: NavController, quizCode: Int) {
                 fontWeight = FontWeight.ExtraBold,
                 fontSize = 40.sp,
                 letterSpacing = 6.sp,
-                color = OurColors.Blue
+                color = OurColors.Primary
             )
         }
 
@@ -147,7 +147,7 @@ fun WaitingScreen(navController: NavController, quizCode: Int) {
         error?.let {
             Text(
                 "Error: $it",
-                color = OurColors.Red,
+                color = OurColors.Danger,
                 modifier = Modifier.padding(top = 8.dp)
             )
         }
@@ -160,9 +160,9 @@ fun WaitingScreen(navController: NavController, quizCode: Int) {
                 .height(56.dp),
             shape = RoundedCornerShape(20.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = OurColors.Blue,
+                containerColor = OurColors.Primary,
                 contentColor = OurColors.Surface,
-                disabledContainerColor = OurColors.LightGray,
+                disabledContainerColor = OurColors.TextSecondary,
                 disabledContentColor = OurColors.Gray
             ),
             enabled = players.isNotEmpty() && !starting,

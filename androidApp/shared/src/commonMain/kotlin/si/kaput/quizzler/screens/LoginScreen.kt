@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -23,6 +24,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -58,7 +60,7 @@ fun LoginScreen(
             text = if (isRegister) "Registracija" else "Prijava",
             fontSize = 28.sp,
             fontWeight = FontWeight.Black,
-            color = OurColors.Black,
+            color = OurColors.Text,
         )
 
         Spacer(Modifier.height(20.dp))
@@ -66,7 +68,8 @@ fun LoginScreen(
         OutlinedTextField(
             value = email,
             onValueChange = { email = it },
-            label = { Text("E-pošta") },
+            label = { Text("E-pošta", color = OurColors.Text) },
+            textStyle = LocalTextStyle.current.copy(color=OurColors.Text),
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -76,8 +79,9 @@ fun LoginScreen(
             OutlinedTextField(
                 value = username,
                 onValueChange = { username = it },
-                label = { Text("Uporabniško ime") },
+                label = { Text("Uporabniško ime", color = OurColors.Text) },
                 singleLine = true,
+                textStyle = LocalTextStyle.current.copy(color=OurColors.Text),
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -87,15 +91,16 @@ fun LoginScreen(
         OutlinedTextField(
             value = password,
             onValueChange = { password = it },
-            label = { Text("Geslo") },
+            label = { Text("Geslo", color = OurColors.Text) },
             singleLine = true,
+            textStyle = LocalTextStyle.current.copy(color=OurColors.Text),
             visualTransformation = PasswordVisualTransformation(),
             modifier = Modifier.fillMaxWidth(),
         )
 
         error?.let {
             Spacer(Modifier.height(10.dp))
-            Text(text = it, color = OurColors.Red, fontSize = 14.sp)
+            Text(text = it, color = OurColors.Danger, fontSize = 14.sp)
         }
 
         Spacer(Modifier.height(20.dp))
@@ -122,7 +127,7 @@ fun LoginScreen(
             enabled = !loading,
             shape = RoundedCornerShape(16.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = OurColors.Blue,
+                containerColor = OurColors.Primary,
                 contentColor = OurColors.White,
             ),
             modifier = Modifier
@@ -133,6 +138,7 @@ fun LoginScreen(
                 text = if (loading) "Pošiljanje..." else if (isRegister) "Ustvari račun" else "Prijavi se",
                 fontWeight = FontWeight.ExtraBold,
                 fontSize = 16.sp,
+                color=OurColors.Text
             )
         }
 
@@ -144,7 +150,7 @@ fun LoginScreen(
         }) {
             Text(
                 text = if (isRegister) "Že imaš račun? Prijavi se" else "Nimaš računa? Registriraj se",
-                color = OurColors.Blue,
+                color = OurColors.Primary,
             )
         }
     }

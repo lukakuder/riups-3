@@ -1,7 +1,6 @@
 package si.kaput.quizzler.screens
 
 import si.kaput.quizzler.components.LeaderboardRow
-import si.kaput.quizzler.components.PlayerAvatar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -34,12 +33,12 @@ fun LeaderboardScreen(
         Modifier.fillMaxSize().background(OurColors.Background).safeDrawingPadding().padding(24.dp)
     ) {
         Box(
-            Modifier.clip(RoundedCornerShape(50)).background(OurColors.TransparentBlue)
+            Modifier.clip(RoundedCornerShape(50)).background(OurColors.AccentSubtle)
                 .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
             Text(
                 "Po vprašanju $questionNumber / $totalQuestions",
-                color = OurColors.Blue, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp
+                color = OurColors.Primary, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp
             )
         }
 

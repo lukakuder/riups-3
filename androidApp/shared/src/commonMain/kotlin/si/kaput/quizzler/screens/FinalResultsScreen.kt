@@ -52,7 +52,7 @@ fun FinalResultsScreen(
         ) {
             Text(
                 "Konec igre • $totalQuestions vprašanj",
-                color = OurColors.DarkGreen, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp
+                color = OurColors.CreateQuizCardPressed, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp
             )
         }
 
@@ -100,7 +100,7 @@ fun FinalResultsScreen(
             },
             modifier = Modifier.fillMaxWidth().height(58.dp),
             shape = RoundedCornerShape(10.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = OurColors.Blue)
+            colors = ButtonDefaults.buttonColors(containerColor = OurColors.Primary)
         ) {
             Text("Na domačo stran", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
         }

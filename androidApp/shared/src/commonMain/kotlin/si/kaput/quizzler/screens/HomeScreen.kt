@@ -22,16 +22,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.NavController
 import org.jetbrains.compose.resources.painterResource
-import quizzler.shared.generated.resources.Res
-import quizzler.shared.generated.resources.logo_quizzler
 import si.kaput.quizzler.OurColors
 import si.kaput.quizzler.navigation.Routes
 import si.kaput.quizzler.network.Api
 import androidx.navigation.NavController
-import si.kaput.quizzler.OurColors
 import si.kaput.quizzler.OurImages
 import si.kaput.quizzler.nunito
 
@@ -65,6 +62,7 @@ fun HomeScreen(
                     fontFamily = font,
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
+                    color = OurColors.Text
                 )
             }
         }
@@ -89,8 +87,8 @@ fun HomeScreen(
                 "Pridružitev z kodo",
                 "Pridruži se svojim prijateljem z uporabo prijavne kode.",
                 "#",
-                OurColors.Yellow,
-                OurColors.DarkYellow,
+                OurColors.JoinCard,
+                OurColors.JoinCardPressed,
                 OurColors.Text,
                 onClick = {
                     navController.navigate(Routes.JOIN_QUIZ)
@@ -100,8 +98,8 @@ fun HomeScreen(
                 "Ustvari kviz",
                 "Izberi predlogo za kviz in povabi svoje prijatelje",
                 "+",
-                OurColors.Green,
-                OurColors.DarkGreen,
+                OurColors.CreateQuizCard,
+                OurColors.CreateQuizCardPressed,
                 OurColors.Text,
                 onClick = {
                     navController.navigate(Routes.CREATE_QUIZ)
@@ -133,7 +131,7 @@ private fun Card(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Box(
-                Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(Color.White),
+                Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(OurColors.Background),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(

@@ -17,8 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -89,20 +87,21 @@ fun QuestionContent(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Bubble(OurColors.TransparentBlue) {
+            Bubble(OurColors.AccentSubtle) {
                 Text(
                     "Vprašanje ${state.questionNumber} / ${state.totalQuestions}",
-                    color = OurColors.Blue,
+                    color = OurColors.Primary,
                     fontFamily = font,
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = 13.sp,
                 )
             }
-            Bubble(OurColors.TransparentYellow) {
-                Box(Modifier.size(9.dp).clip(CircleShape).background(OurColors.Yellow))
+            Bubble(OurColors.JoinCardSubtle) {
+                Box(Modifier.size(9.dp).clip(CircleShape).background(OurColors.JoinCard))
                 Spacer(Modifier.width(8.dp))
                 Text(
                     formatTime(state.secondsLeft),
+                    color = OurColors.White
                 )
             }
         }
@@ -113,7 +112,7 @@ fun QuestionContent(
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(20.dp))
                 .background(OurColors.Surface)
-                .border(1.dp, OurColors.LightGray, RoundedCornerShape(20.dp))
+                .border(1.dp, OurColors.TextSecondary, RoundedCornerShape(20.dp))
                 .padding(20.dp),
         ) {
             Text(
@@ -288,7 +287,7 @@ private fun CountdownContent(seconds: Int) {
     ) {
         Text(
             text = seconds.toString(),
-            color = OurColors.Blue,
+            color = OurColors.Primary,
             fontFamily = nunito(),
             fontWeight = FontWeight.Black,
             fontSize = 72.sp

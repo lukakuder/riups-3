@@ -12,7 +12,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -60,7 +59,7 @@ fun QuizCodeInput(
                             .background(OurColors.Surface)
                             .border(
                                 width = if (isActive) 2.dp else 1.dp,
-                                color = if (isActive) OurColors.Blue else OurColors.Gray,
+                                color = if (isActive) OurColors.Primary else OurColors.Gray,
                                 shape = RoundedCornerShape(12.dp)
                             ),
                         contentAlignment = Alignment.Center

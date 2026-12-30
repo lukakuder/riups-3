@@ -9,7 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -22,11 +21,11 @@ fun LeaderboardRow(rank: Int, playerName: String, score: Int, delta: Int, isMe: 
         1 -> OurColors.Gold
         2 -> OurColors.Silver
         3 -> OurColors.Bronze
-        else -> OurColors.LightGray.copy(alpha = 0.4f)
+        else -> OurColors.TextSecondary.copy(alpha = 0.4f)
     }
 
-    val bgColor = if (isMe) OurColors.TransparentBlue else OurColors.Surface
-    val borderMod = if (isMe) Modifier.border(2.dp, OurColors.Blue, RoundedCornerShape(20.dp)) else Modifier
+    val bgColor = if (isMe) OurColors.AccentSubtle else OurColors.Surface
+    val borderMod = if (isMe) Modifier.border(2.dp, OurColors.Primary, RoundedCornerShape(20.dp)) else Modifier
 
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(bgColor)
@@ -52,7 +51,7 @@ fun LeaderboardRow(rank: Int, playerName: String, score: Int, delta: Int, isMe: 
         Column(Modifier.weight(1f)) {
             Text(playerName, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = OurColors.Text)
             if (isMe) {
-                Text("Ti", color = OurColors.Blue, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("Ti", color = OurColors.Primary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
         }
 
@@ -62,7 +61,7 @@ fun LeaderboardRow(rank: Int, playerName: String, score: Int, delta: Int, isMe: 
             if (delta != 0) {
                 Text(
                     text = if (delta > 0) "+$delta" else "$delta",
-                    color = if (delta > 0) OurColors.Green else OurColors.Red,
+                    color = if (delta > 0) OurColors.CreateQuizCard else OurColors.Danger,
                     fontSize = 12.sp, fontWeight = FontWeight.Bold
                 )
             }
