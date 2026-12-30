@@ -36,7 +36,14 @@ import si.kaput.quizzler.nunito
 fun HomeScreen(
     navController: NavController,
 ) {
-    val onLoginClick = {navController.navigate(Routes.LOGIN)}
+    val onLoginClick = {
+        val destination = if (Api.authToken != null || Api.currentUser != null) {
+            Routes.PROFILE
+        } else {
+            Routes.LOGIN
+        }
+        navController.navigate(destination)
+    }
     val font = nunito()
     val loggedInLabel = Api.currentUser?.username ?: Api.currentUser?.email
 

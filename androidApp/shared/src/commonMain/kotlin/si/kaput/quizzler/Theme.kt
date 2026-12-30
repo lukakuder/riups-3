@@ -25,7 +25,7 @@ enum class ThemeMode {
     Dark,
 }
 
-var currentThemeMode by mutableStateOf(ThemeMode.Dark)
+var currentThemeMode by mutableStateOf(ThemeMode.System)
     private set
 
 fun setThemeMode(mode: ThemeMode) {
@@ -67,7 +67,7 @@ data class Palette(
     val CreateQuizCard: Color = Color(0xFF06B472),
     val CreateQuizCardPressed: Color = Color(0xFF048A58),
     val Danger: Color = Color(0xFFE0304B),
-    val TextSecondary: Color = Color(0xFFE2E8F0),
+    val TextSecondary: Color = Color(0xFF475569),
     val Bronze: Color = Color(0xFFCD7F32),
     val Silver: Color = Color(0xFFB0BEC5),
     val Gold: Color = Color(0xFFD4AF37),

@@ -116,7 +116,7 @@ fun LoginScreen(
                         } else {
                             Api.login(email, password)
                         }
-                        navController.navigate(Routes.HOME)
+                        navController.navigate(Routes.PROFILE)
                     } catch (e: Exception) {
                         error = e.message ?: "Napaka pri prijavi"
                     } finally {
