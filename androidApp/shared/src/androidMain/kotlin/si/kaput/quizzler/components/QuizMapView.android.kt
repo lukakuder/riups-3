@@ -46,6 +46,7 @@ import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
+import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.CircleLayer
 import org.maplibre.android.style.layers.FillLayer
 import org.maplibre.android.style.layers.LineLayer
@@ -75,6 +76,8 @@ private const val COUNTRIES_GEOJSON_URL = "$BASE_URL/api/geojson/countries"
 private const val COUNTRIES_SOURCE_ID = "countries-source"
 private const val COUNTRIES_FILL_LAYER_ID = "countries-fill-layer"
 private const val COUNTRIES_LINE_LAYER_ID = "countries-line-layer"
+private const val HIGHLIGHT_FILL_LAYER_ID = "highlight-fill-layer"
+private const val HIGHLIGHT_LINE_LAYER_ID = "highlight-line-layer"
 
 private const val MAP_CONTEXT_SOURCE_ID = "map-context-source"
 private const val MAP_CONTEXT_FILL_LAYER_ID = "map-context-fill-layer"
@@ -83,11 +86,6 @@ private const val MAP_CONTEXT_LINE_LAYER_ID = "map-context-line-layer"
 private const val SELECTED_PIN_SOURCE_ID = "selected-pin-source"
 private const val SELECTED_PIN_HALO_LAYER_ID = "selected-pin-halo-layer"
 private const val SELECTED_PIN_DOT_LAYER_ID = "selected-pin-dot-layer"
-
-private val DEFAULT_EUROPE_CAMERA = CameraPosition.Builder()
-    .target(LatLng(48.5, 12.0))
-    .zoom(3.5)
-    .build()
 
 private val HIDDEN_LAYER_EXACT = setOf(
     "boundary_3",
@@ -113,16 +111,30 @@ actual fun QuizMapView(
     questionKey: Int,
     onSelectLocation: (MapCoordinate) -> Unit,
     modifier: Modifier,
+    showLoadingOverlay: Boolean,
+    mapCountries: List<String>,
+    initialCenterLat: Double,
+    initialCenterLng: Double,
+    initialZoom: Double,
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val density = LocalDensity.current
     val font = nunito()
 
+    val defaultCamera = remember(initialCenterLat, initialCenterLng, initialZoom) {
+        CameraPosition.Builder()
+            .target(LatLng(initialCenterLat, initialCenterLng))
+            .zoom(initialZoom)
+            .build()
+    }
+
     val latestLocked by rememberUpdatedState(isInteractionLocked)
     val latestOnSelect by rememberUpdatedState(onSelectLocation)
     val latestSelected by rememberUpdatedState(selectedLocation)
     val latestContextGeoJson by rememberUpdatedState(mapContextGeometryJson)
+    val latestMapCountries by rememberUpdatedState(mapCountries)
+    val latestDefaultCamera by rememberUpdatedState(defaultCamera)
 
     var initError by remember { mutableStateOf<String?>(null) }
     var isLoading by remember { mutableStateOf(true) }
@@ -137,10 +149,11 @@ actual fun QuizMapView(
         hideClutterAndLabels(style)
         tintWater(style)
         if (!alreadyConfigured) {
-            addCountriesOverlaySafely(style)
+            addCountriesOverlaySafely(style, latestMapCountries)
             addMapContextLayers(style, latestContextGeoJson)
             addSelectedPinLayers(style, latestSelected)
         } else {
+            applyCountriesHighlight(style, latestMapCountries)
             style.getSourceAs<GeoJsonSource>(MAP_CONTEXT_SOURCE_ID)?.let { source ->
                 runCatching { source.setGeoJson(buildMapContextFeatureCollectionJson(latestContextGeoJson)) }
             }
@@ -152,7 +165,7 @@ actual fun QuizMapView(
         styleLoaded = true
         isLoading = false
         errorMessage = null
-        moveCameraForContext(map, latestContextGeoJson, animate = false)
+        moveCameraForContext(map, latestContextGeoJson, latestDefaultCamera, animate = false)
         Log.i(TAG, "Style ready: layers=${style.layers.size}, configuredNow=${!alreadyConfigured}")
     }
 
@@ -304,9 +317,9 @@ actual fun QuizMapView(
                 setAttributionMargins(sideMarginPx, 0, sideMarginPx, bottomOverlayPx)
                 setLogoMargins(sideMarginPx, 0, sideMarginPx, bottomOverlayPx)
             }
-            map.setMinZoomPreference(2.0)
-            map.setMaxZoomPreference(12.0)
-            map.cameraPosition = DEFAULT_EUROPE_CAMERA
+            map.setMinZoomPreference(2.5)
+            map.setMaxZoomPreference(11.0)
+            map.cameraPosition = latestDefaultCamera
 
             map.addOnMapClickListener { latLng ->
                 if (latestLocked) return@addOnMapClickListener false
@@ -342,7 +355,12 @@ actual fun QuizMapView(
         }
     }
 
-    LaunchedEffect(styleInstance, mapInstance, questionKey, mapContextGeometryJson) {
+    LaunchedEffect(styleInstance, mapCountries) {
+        val style = styleInstance ?: return@LaunchedEffect
+        applyCountriesHighlight(style, mapCountries)
+    }
+
+    LaunchedEffect(styleInstance, mapInstance, questionKey, mapContextGeometryJson, defaultCamera) {
         val style = styleInstance ?: return@LaunchedEffect
         val map = mapInstance ?: return@LaunchedEffect
         val source = style.getSourceAs<GeoJsonSource>(MAP_CONTEXT_SOURCE_ID)
@@ -353,7 +371,7 @@ actual fun QuizMapView(
                 Log.w(TAG, "Failed to update mapContext GeoJSON", err)
             }
         }
-        moveCameraForContext(map, mapContextGeometryJson, animate = true)
+        moveCameraForContext(map, mapContextGeometryJson, defaultCamera, animate = true)
     }
 
     Box(modifier = modifier.fillMaxSize()) {
@@ -362,7 +380,7 @@ actual fun QuizMapView(
             modifier = Modifier.fillMaxSize(),
         )
 
-        if (isLoading && errorMessage == null) {
+        if (showLoadingOverlay && isLoading && errorMessage == null) {
             Box(
                 modifier = Modifier
                     .align(Alignment.Center)
@@ -385,7 +403,7 @@ actual fun QuizMapView(
         }
 
         val errMsg = errorMessage
-        if (errMsg != null) {
+        if (showLoadingOverlay && errMsg != null) {
             MapErrorOverlay(
                 message = errMsg,
                 onRetry = { reloadTrigger += 1 },
@@ -413,30 +431,78 @@ private fun hideClutterAndLabels(style: Style) {
 private fun tintWater(style: Style) {
     val waterLayer = style.getLayer("water") ?: return
     runCatching {
-        waterLayer.setProperties(fillColor(AndroidColor.parseColor("#B9DDF0")))
+        waterLayer.setProperties(fillColor(AndroidColor.parseColor(WATER_FILL_COLOR_ARGB_HEX)))
     }
 }
 
-private fun addCountriesOverlaySafely(style: Style) {
+private fun buildCountryFillColorExpressionJson(): String {
+    val grouped = COUNTRY_COLOR_KEY.entries.groupBy({ it.value }, { it.key })
+    val branches = grouped.entries.joinToString(",") { (colorKey, countries) ->
+        val countryListJson = countries.joinToString(",") { "\"${it.replace("\"", "\\\"")}\"" }
+        "[$countryListJson],\"${colorKey.hex}\""
+    }
+    return """["match",["get","country"],$branches,"$DEFAULT_COUNTRY_COLOR_HEX"]"""
+}
+
+private fun buildHighlightFilterExpression(countries: List<String>): Expression {
+    if (countries.isEmpty()) {
+        return Expression.eq(Expression.get("country"), Expression.literal(""))
+    }
+    val listJson = countries.joinToString(",") { "\"${it.replace("\"", "\\\"")}\"" }
+    return Expression.raw("""["in",["get","country"],["literal",[$listJson]]]""")
+}
+
+private fun applyCountriesHighlight(style: Style, countries: List<String>) {
+    val filter = buildHighlightFilterExpression(countries)
+    runCatching {
+        (style.getLayer(HIGHLIGHT_FILL_LAYER_ID) as? FillLayer)?.setFilter(filter)
+        (style.getLayer(HIGHLIGHT_LINE_LAYER_ID) as? LineLayer)?.setFilter(filter)
+    }.onFailure { err ->
+        Log.w(TAG, "Failed to apply countries highlight filter: ${err.message}")
+    }
+}
+
+private fun addCountriesOverlaySafely(style: Style, highlightCountries: List<String>) {
     runCatching {
         if (style.getSource(COUNTRIES_SOURCE_ID) == null) {
             style.addSource(GeoJsonSource(COUNTRIES_SOURCE_ID, URI(COUNTRIES_GEOJSON_URL)))
         }
+        val colorExpression = Expression.raw(buildCountryFillColorExpressionJson())
+        val highlightFilter = buildHighlightFilterExpression(highlightCountries)
+
         val fill = FillLayer(COUNTRIES_FILL_LAYER_ID, COUNTRIES_SOURCE_ID).withProperties(
-            fillColor(AndroidColor.parseColor("#8BC39A")),
-            fillOpacity(0.24f),
+            fillColor(colorExpression),
+            fillOpacity(COUNTRY_FILL_OPACITY),
         )
         val line = LineLayer(COUNTRIES_LINE_LAYER_ID, COUNTRIES_SOURCE_ID).withProperties(
-            lineColor(AndroidColor.parseColor("#F5F5F5")),
-            lineWidth(1.5f),
-            lineOpacity(0.85f),
+            lineColor(AndroidColor.parseColor(COUNTRY_OUTLINE_COLOR_HEX)),
+            lineWidth(COUNTRY_OUTLINE_WIDTH),
+            lineOpacity(COUNTRY_OUTLINE_OPACITY),
         )
+        val highlightFill = FillLayer(HIGHLIGHT_FILL_LAYER_ID, COUNTRIES_SOURCE_ID)
+            .withFilter(highlightFilter)
+            .withProperties(
+                fillColor(colorExpression),
+                fillOpacity(HIGHLIGHT_FILL_OPACITY),
+            )
+        val highlightLine = LineLayer(HIGHLIGHT_LINE_LAYER_ID, COUNTRIES_SOURCE_ID)
+            .withFilter(highlightFilter)
+            .withProperties(
+                lineColor(AndroidColor.parseColor(COUNTRY_OUTLINE_COLOR_HEX)),
+                lineWidth(HIGHLIGHT_OUTLINE_WIDTH),
+                lineOpacity(HIGHLIGHT_OUTLINE_OPACITY),
+            )
+
+        // Exact layer order matching web WorldMap.tsx:
+        // data-layer below water, then country-outlines, highlight-fill, highlight-line
         if (style.getLayer("water") != null) {
             style.addLayerBelow(fill, "water")
         } else {
             style.addLayer(fill)
         }
         style.addLayer(line)
+        style.addLayer(highlightFill)
+        style.addLayer(highlightLine)
     }.onFailure { err ->
         Log.w(TAG, "Optional countries overlay skipped: ${err.message}")
     }
@@ -497,6 +563,7 @@ private fun addSelectedPinLayers(style: Style, selectedLocation: MapCoordinate?)
 private fun moveCameraForContext(
     map: MapLibreMap,
     geometryJson: String?,
+    defaultCamera: CameraPosition,
     animate: Boolean,
 ) {
     val bounds = extractGeoJsonBounds(geometryJson)
@@ -518,7 +585,7 @@ private fun moveCameraForContext(
             CameraUpdateFactory.newLatLngBounds(latLngBounds, 96, 160, 96, 260)
         }
     } else {
-        CameraUpdateFactory.newCameraPosition(DEFAULT_EUROPE_CAMERA)
+        CameraUpdateFactory.newCameraPosition(defaultCamera)
     }
 
     runCatching {

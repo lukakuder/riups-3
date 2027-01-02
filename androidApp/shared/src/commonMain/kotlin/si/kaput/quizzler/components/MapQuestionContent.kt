@@ -5,7 +5,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,15 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -43,12 +34,14 @@ fun MapQuestionContent(
     score: Int?,
     mapContextName: String?,
     mapContextGeometryJson: String?,
+    mapCountries: List<String> = emptyList(),
     selectedLocation: MapCoordinate?,
     onSelectLocation: (MapCoordinate) -> Unit,
     submittedAnswer: String?,
     isSubmitting: Boolean,
     secondsLeft: Int,
     onSubmitJson: (String) -> Unit,
+    onLeaveClick: (() -> Unit)? = null,
 ) {
     val font = nunito()
     val isLocked = submittedAnswer != null || isSubmitting || secondsLeft <= 0
@@ -78,67 +71,21 @@ fun MapQuestionContent(
                     onSelectLocation(coord)
                 }
             },
+            mapCountries = mapCountries,
+            initialCenterLat = 49.8,
+            initialCenterLng = 13.0,
+            initialZoom = 4.0,
             modifier = Modifier.fillMaxSize(),
         )
 
-        Row(
+        QuizTopHudBar(
+            secondsLeft = secondsLeft,
+            score = score,
+            onLeaveClick = onLeaveClick,
             modifier = Modifier
-                .fillMaxWidth()
                 .align(Alignment.TopCenter)
-                .safeDrawingPadding()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Row(
-                modifier = Modifier
-                    .shadow(4.dp, RoundedCornerShape(50))
-                    .clip(RoundedCornerShape(50))
-                    .background(OurColors.Surface.copy(alpha = 0.96f))
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    Modifier
-                        .size(8.dp)
-                        .clip(CircleShape)
-                        .background(if (secondsLeft <= 5) OurColors.Danger else OurColors.JoinCard),
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = formatMapTime(secondsLeft),
-                    color = OurColors.Text,
-                    fontFamily = font,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 15.sp,
-                )
-            }
-
-            Row(
-                modifier = Modifier
-                    .shadow(4.dp, RoundedCornerShape(50))
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(OurColors.Surface.copy(alpha = 0.96f))
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text(
-                    text = "TOČKE",
-                    color = OurColors.TextSecondary,
-                    fontFamily = font,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 12.sp,
-                )
-                Text(
-                    text = (score ?: 0).toString(),
-                    color = OurColors.Primary,
-                    fontFamily = font,
-                    fontWeight = FontWeight.Black,
-                    fontSize = 22.sp,
-                )
-            }
-        }
+                .safeDrawingPadding(),
+        )
 
         Box(
             modifier = Modifier
@@ -149,7 +96,7 @@ fun MapQuestionContent(
                 .shadow(8.dp, RoundedCornerShape(24.dp))
                 .clip(RoundedCornerShape(24.dp))
                 .background(OurColors.Surface.copy(alpha = 0.98f))
-                .border(1.dp, OurColors.TextSecondary.copy(alpha = 0.14f), RoundedCornerShape(24.dp))
+                .border(1.dp, OurColors.BorderSubtle, RoundedCornerShape(24.dp))
                 .padding(horizontal = 20.dp, vertical = 18.dp),
         ) {
             Row(
@@ -205,36 +152,17 @@ fun MapQuestionContent(
                     )
                 }
 
-                Button(
+                QuizConfirmCircleButton(
+                    enabled = canConfirm,
                     onClick = {
                         val coord = selectedLocation
                         if (canConfirm && coord != null) {
                             onSubmitJson(formatMapAnswerJson(coord))
                         }
                     },
-                    enabled = canConfirm,
-                    modifier = Modifier.size(56.dp),
-                    shape = CircleShape,
-                    contentPadding = PaddingValues(0.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = OurColors.Primary,
-                        contentColor = OurColors.White,
-                        disabledContainerColor = OurColors.TextSecondary.copy(alpha = 0.25f),
-                        disabledContentColor = OurColors.TextSecondary.copy(alpha = 0.65f),
-                    ),
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Check,
-                        contentDescription = "Potrdi lokacijo",
-                        modifier = Modifier.size(28.dp),
-                    )
-                }
+                    contentDescription = "Potrdi lokacijo",
+                )
             }
         }
     }
-}
-
-private fun formatMapTime(seconds: Int): String {
-    val safe = seconds.coerceAtLeast(0)
-    return "${safe / 60}:${(safe % 60).toString().padStart(2, '0')}"
 }

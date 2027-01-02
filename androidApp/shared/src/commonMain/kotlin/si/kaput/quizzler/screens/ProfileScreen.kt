@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -44,6 +45,8 @@ import si.kaput.quizzler.ThemeMode
 import si.kaput.quizzler.currentThemeMode
 import si.kaput.quizzler.navigation.Routes
 import si.kaput.quizzler.network.Api
+import si.kaput.quizzler.network.resolveUserError
+import si.kaput.quizzler.network.validateProfileInput
 import si.kaput.quizzler.nunito
 import si.kaput.quizzler.setThemeMode
 
@@ -88,6 +91,7 @@ fun ProfileScreen(
             .fillMaxSize()
             .background(OurColors.Background)
             .safeDrawingPadding()
+            .imePadding()
             .verticalScroll(rememberScrollState())
             .padding(24.dp),
     ) {
@@ -129,7 +133,7 @@ fun ProfileScreen(
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(20.dp))
                 .background(OurColors.Surface)
-                .border(1.dp, OurColors.TextSecondary, RoundedCornerShape(20.dp))
+                .border(1.dp, OurColors.BorderSubtle, RoundedCornerShape(20.dp))
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -240,6 +244,12 @@ fun ProfileScreen(
 
         Button(
             onClick = {
+                val validationError = validateProfileInput(email, username)
+                if (validationError != null) {
+                    statusMessage = null
+                    errorMessage = validationError
+                    return@Button
+                }
                 scope.launch {
                     saving = true
                     statusMessage = null
@@ -248,7 +258,10 @@ fun ProfileScreen(
                         Api.editProfile(email = email, username = username)
                         statusMessage = "Podatki so shranjeni."
                     } catch (e: Exception) {
-                        errorMessage = e.message ?: "Shranjevanje ni uspelo."
+                        errorMessage = resolveUserError(
+                            e,
+                            fallback = "Shranjevanje profila ni uspelo. Poskusi znova.",
+                        )
                     } finally {
                         saving = false
                     }
@@ -294,7 +307,7 @@ fun ProfileScreen(
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(16.dp))
                 .background(OurColors.Surface)
-                .border(1.dp, OurColors.TextSecondary, RoundedCornerShape(16.dp))
+                .border(1.dp, OurColors.BorderSubtle, RoundedCornerShape(16.dp))
                 .padding(4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
@@ -319,7 +332,10 @@ fun ProfileScreen(
                                     try {
                                         Api.updatePreferences(id, apiTheme)
                                     } catch (e: Exception) {
-                                        errorMessage = e.message ?: "Shranjevanje teme ni uspelo."
+                                        errorMessage = resolveUserError(
+                                            e,
+                                            fallback = "Shranjevanje teme ni uspelo. Poskusi znova.",
+                                        )
                                     }
                                 }
                             }

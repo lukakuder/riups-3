@@ -2,6 +2,7 @@ package si.kaput.quizzler.screens
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,8 +13,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,14 +26,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
 import org.jetbrains.compose.resources.painterResource
 import si.kaput.quizzler.OurColors
+import si.kaput.quizzler.OurImages
+import si.kaput.quizzler.components.QuizCardContainer
+import si.kaput.quizzler.components.QuizMapBackdrop
 import si.kaput.quizzler.navigation.Routes
 import si.kaput.quizzler.network.Api
-import androidx.navigation.NavController
-import si.kaput.quizzler.OurImages
 import si.kaput.quizzler.nunito
 
 @Composable
@@ -47,138 +54,156 @@ fun HomeScreen(
     val font = nunito()
     val loggedInLabel = Api.currentUser?.username ?: Api.currentUser?.email
 
-    Column(
-        Modifier.fillMaxSize().background(OurColors.Background).padding(horizontal = 20.dp)
-    ) {
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+    Box(modifier = Modifier.fillMaxSize()) {
+        QuizMapBackdrop(dimmed = true)
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .safeDrawingPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.Center,
         ) {
-            Image(
-                painter = painterResource(OurImages.Logo),
-                contentDescription = "Quizzler logo",
-                modifier = Modifier.size(160.dp)
-            )
-            OutlinedButton(
-                onClick = onLoginClick,
-                shape = RoundedCornerShape(14.dp),
-            ) {
+            QuizCardContainer {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Image(
+                        painter = painterResource(OurImages.Logo),
+                        contentDescription = "Quizzler logo",
+                        modifier = Modifier.size(96.dp),
+                    )
+                    OutlinedButton(
+                        onClick = onLoginClick,
+                        shape = RoundedCornerShape(12.dp),
+                    ) {
+                        Text(
+                            text = loggedInLabel ?: "Prijavi se",
+                            fontFamily = font,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 13.sp,
+                            color = OurColors.Primary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(10.dp))
+
                 Text(
-                    text = loggedInLabel ?: "Prijavi se",
+                    text = "KVIZ V ŽIVO",
+                    color = OurColors.Primary,
                     fontFamily = font,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp,
-                    color = OurColors.Text
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 12.sp,
+                    letterSpacing = 0.8.sp,
                 )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = "Ustvari kviz.\nIzzovi svoje prijatelje.",
+                    fontFamily = font,
+                    fontSize = 26.sp,
+                    lineHeight = 32.sp,
+                    color = OurColors.Text,
+                    fontWeight = FontWeight.Black,
+                )
+
+                Spacer(Modifier.height(22.dp))
+
+                Text(
+                    text = "Kaj boš izbral?",
+                    fontFamily = font,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 15.sp,
+                    color = OurColors.TextSecondary,
+                )
+                Spacer(Modifier.height(10.dp))
+
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    HomeActionCard(
+                        title = "Pridruži se kvizu",
+                        description = "Vnesi kodo in se pridruži igralcem v živo.",
+                        icon = "#",
+                        accentColor = OurColors.Primary,
+                        onClick = { navController.navigate(Routes.JOIN_QUIZ) },
+                    )
+                    HomeActionCard(
+                        title = "Ustvari kviz",
+                        description = "Izberi predlogo za kviz in povabi prijatelje.",
+                        icon = "+",
+                        accentColor = OurColors.CreateQuizCard,
+                        onClick = { navController.navigate(Routes.CREATE_QUIZ) },
+                    )
+                }
             }
-        }
-        Text(
-            "Ustvari kviz.\nIzzovi svoje prijatelje.",
-            fontSize = 32.sp,
-            lineHeight = 38.sp,
-            color=OurColors.Text,
-            fontWeight = FontWeight.ExtraBold,
-        )
-        Spacer(Modifier.height(50.dp))
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ){
-            Text("Kaj boš izbral?", fontFamily = font, fontWeight = FontWeight.Bold, fontSize = 20.sp, color=OurColors.Text)
-        }
-        Spacer(Modifier.height(12.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Card(
-                "Pridružitev z kodo",
-                "Pridruži se svojim prijateljem z uporabo prijavne kode.",
-                "#",
-                OurColors.JoinCard,
-                OurColors.JoinCardPressed,
-                OurColors.Text,
-                onClick = {
-                    navController.navigate(Routes.JOIN_QUIZ)
-                }
-            )
-            Card(
-                "Ustvari kviz",
-                "Izberi predlogo za kviz in povabi svoje prijatelje",
-                "+",
-                OurColors.CreateQuizCard,
-                OurColors.CreateQuizCardPressed,
-                OurColors.Text,
-                onClick = {
-                    navController.navigate(Routes.CREATE_QUIZ)
-                }
-            )
         }
     }
 }
 
 @Composable
-private fun Card(
+private fun HomeActionCard(
     title: String,
     description: String,
     icon: String,
-    color: Color,
-    shadow: Color,
-    textColor: Color,
+    accentColor: Color,
     onClick: () -> Unit,
 ) {
     val font = nunito()
-    val shape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape(16.dp)
 
-    Box(
-        Modifier.fillMaxWidth().clip(shape).background(shadow).clickable(onClick = onClick)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(OurColors.AccentContainer)
+            .border(1.5.dp, accentColor.copy(alpha = 0.35f), shape)
+            .clickable(onClick = onClick)
+            .padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(
-            Modifier.fillMaxWidth().padding(bottom = 6.dp).background(color, shape).padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        Box(
+            modifier = Modifier
+                .size(42.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(accentColor),
+            contentAlignment = Alignment.Center,
         ) {
-            Box(
-                Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(OurColors.Background),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    icon,
-                    color = textColor,
-                    fontFamily = font,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 24.sp,
-                )
-            }
-
-            Row(
-                Modifier.fillMaxWidth().padding(end = 10.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        title,
-                        color = textColor,
-                        fontFamily = font,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 18.sp
-                    )
-                    Text(
-                        description,
-                        color = textColor.copy(alpha = 0.8f),
-                        fontFamily = font,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 12.sp
-                    )
-                }
-                Text(
-                    "↗",
-                    color = textColor,
-                    fontFamily = font,
-                    fontWeight = FontWeight.Black,
-                    fontSize = 26.sp,
-                )
-            }
+            Text(
+                text = icon,
+                color = OurColors.White,
+                fontFamily = font,
+                fontWeight = FontWeight.Black,
+                fontSize = 22.sp,
+            )
         }
+
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                color = OurColors.Text,
+                fontFamily = font,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 17.sp,
+            )
+            Text(
+                text = description,
+                color = OurColors.TextSecondary,
+                fontFamily = font,
+                fontWeight = FontWeight.Bold,
+                fontSize = 12.sp,
+            )
+        }
+        Text(
+            text = "↗",
+            color = accentColor,
+            fontFamily = font,
+            fontWeight = FontWeight.Black,
+            fontSize = 22.sp,
+        )
     }
 }

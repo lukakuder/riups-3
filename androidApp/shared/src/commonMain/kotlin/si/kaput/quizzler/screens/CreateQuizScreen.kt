@@ -11,12 +11,15 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeContentPadding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Button
@@ -54,6 +57,9 @@ import si.kaput.quizzler.network.Api
 import si.kaput.quizzler.network.BASE_URL
 import si.kaput.quizzler.network.CreateQuizRequest
 import si.kaput.quizzler.network.QuizSocket
+import si.kaput.quizzler.network.SERVER_UNREACHABLE_MESSAGE
+import si.kaput.quizzler.network.mapSocketErrorMessage
+import si.kaput.quizzler.network.resolveUserError
 
 private const val MAX_QUESTIONS = 50
 
@@ -98,7 +104,7 @@ fun CreateQuizScreen(navController: NavController) {
                     )
                 )
             } catch (e: Exception) {
-                error = "create: ${e.message}"
+                error = resolveUserError(e, fallback = "Kviza ni bilo mogoče ustvariti. Poskusi znova.")
                 loading = false
                 return@launch
             }
@@ -107,14 +113,17 @@ fun CreateQuizScreen(navController: NavController) {
                 QuizSocket.disconnect()
                 QuizSocket.connect(BASE_URL)
             } catch (e: Exception) {
-                error = "socket: ${e.message}"
+                error = resolveUserError(e, fallback = SERVER_UNREACHABLE_MESSAGE)
                 loading = false
                 return@launch
             }
 
             val joinResult = QuizSocket.join(quiz.code.toString(), playerName.trim())
             if (joinResult.isFailure) {
-                error = "join: ${joinResult.exceptionOrNull()?.message}"
+                error = mapSocketErrorMessage(
+                    joinResult.exceptionOrNull()?.message,
+                    fallback = "Pridružitev kvizu ni uspela.",
+                )
                 loading = false
                 return@launch
             }
@@ -127,8 +136,11 @@ fun CreateQuizScreen(navController: NavController) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(OurColors.Surface)
-            .safeContentPadding(),
+            .background(OurColors.Background)
+            .safeDrawingPadding()
+            .imePadding()
+            .verticalScroll(rememberScrollState())
+            .padding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Image(
@@ -302,14 +314,13 @@ fun CreateQuizScreen(navController: NavController) {
             Button(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp)
-                    .clip(RoundedCornerShape(20.dp)),
-                shape = RoundedCornerShape(20.dp),
+                    .height(52.dp),
+                shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = OurColors.Primary,
-                    contentColor = OurColors.Surface,
-                    disabledContainerColor = OurColors.TextSecondary,
-                    disabledContentColor = OurColors.Gray
+                    contentColor = OurColors.White,
+                    disabledContainerColor = OurColors.TextSecondary.copy(alpha = 0.35f),
+                    disabledContentColor = OurColors.White.copy(alpha = 0.85f),
                 ),
                 enabled = canStart,
                 onClick = { createQuiz() },
@@ -325,11 +336,9 @@ fun CreateQuizScreen(navController: NavController) {
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = if (loading) "Ustvarjanje..." else "Ustvari kviz",
+                        text = if (loading) "Ustvarjanje…" else "Ustvari kviz",
                         fontWeight = FontWeight.ExtraBold,
-                        fontSize = 18.sp,
-                        color=OurColors.Text
-
+                        fontSize = 16.sp,
                     )
                 }
             }

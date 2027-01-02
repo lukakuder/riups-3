@@ -11,4 +11,9 @@ expect fun QuizMapView(
     questionKey: Int,
     onSelectLocation: (MapCoordinate) -> Unit,
     modifier: Modifier = Modifier,
+    showLoadingOverlay: Boolean = true,
+    mapCountries: List<String> = emptyList(),
+    initialCenterLat: Double = 50.2,
+    initialCenterLng: Double = 11.5,
+    initialZoom: Double = 3.9,
 )
