@@ -113,6 +113,7 @@ actual fun QuizMapView(
     questionKey: Int,
     onSelectLocation: (MapCoordinate) -> Unit,
     modifier: Modifier,
+    showLoadingOverlay: Boolean,
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -362,7 +363,7 @@ actual fun QuizMapView(
             modifier = Modifier.fillMaxSize(),
         )
 
-        if (isLoading && errorMessage == null) {
+        if (showLoadingOverlay && isLoading && errorMessage == null) {
             Box(
                 modifier = Modifier
                     .align(Alignment.Center)
@@ -385,7 +386,7 @@ actual fun QuizMapView(
         }
 
         val errMsg = errorMessage
-        if (errMsg != null) {
+        if (showLoadingOverlay && errMsg != null) {
             MapErrorOverlay(
                 message = errMsg,
                 onRetry = { reloadTrigger += 1 },

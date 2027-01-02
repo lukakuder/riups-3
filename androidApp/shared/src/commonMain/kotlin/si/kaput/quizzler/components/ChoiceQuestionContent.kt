@@ -1,17 +1,26 @@
 package si.kaput.quizzler.components
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import si.kaput.quizzler.OurColors
@@ -29,29 +38,41 @@ fun ChoiceQuestionContent(
     val font = nunito()
     val isLocked = submittedAnswer != null || secondsLeft <= 0
 
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
         options.forEach { option ->
             val isSelected = selectedOption == option
+            val shape = RoundedCornerShape(14.dp)
+            val bgColor = when {
+                isSelected -> OurColors.AccentSubtle.copy(alpha = 0.72f)
+                isLocked -> OurColors.Surface.copy(alpha = 0.6f)
+                else -> OurColors.Surface
+            }
+            val borderColor = if (isSelected) OurColors.Primary else OurColors.BorderSubtle
+            val borderWidth = if (isSelected) 2.dp else 1.dp
 
-            Button(
-                onClick = { if (!isLocked) onSelectOption(option) },
-                enabled = !isLocked,
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(54.dp),
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (isSelected) OurColors.Primary else OurColors.White,
-                    contentColor = if (isSelected) OurColors.White else OurColors.Black,
-                    disabledContainerColor = if (isSelected) OurColors.Primary.copy(alpha = 0.7f) else OurColors.TextSecondary,
-                    disabledContentColor = if (isSelected) OurColors.White else OurColors.Gray,
-                ),
+                    .clip(shape)
+                    .background(bgColor)
+                    .border(borderWidth, borderColor, shape)
+                    .semantics { selected = isSelected }
+                    .clickable(enabled = !isLocked, role = Role.RadioButton) {
+                        onSelectOption(option)
+                    }
+                    .padding(horizontal = 16.dp, vertical = 15.dp),
+                contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = option,
+                    color = if (isSelected) OurColors.Text else if (isLocked) OurColors.TextSecondary else OurColors.Text,
                     fontFamily = font,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Bold,
                     fontSize = 16.sp,
+                    textAlign = TextAlign.Center,
                 )
             }
         }
@@ -59,24 +80,29 @@ fun ChoiceQuestionContent(
 
     Spacer(Modifier.height(16.dp))
 
-    Button(
-        onClick = onSubmit,
-        enabled = selectedOption.isNotBlank() && !isLocked,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(58.dp),
-        shape = RoundedCornerShape(20.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = OurColors.Primary,
-            contentColor = OurColors.White,
-            disabledContainerColor = OurColors.TextSecondary,
-            disabledContentColor = OurColors.Gray,
-        ),
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(
-            text = if (submittedAnswer == null) "Oddaj odgovor" else "Odgovor oddan",
-            fontWeight = FontWeight.ExtraBold,
-            fontSize = 18.sp,
+        QuizConfirmCircleButton(
+            enabled = selectedOption.isNotBlank() && !isLocked,
+            onClick = onSubmit,
+            contentDescription = "Potrdi odgovor",
         )
+        val status = when {
+            submittedAnswer != null -> "Odgovor oddan"
+            secondsLeft <= 0 -> "Čas je potekel"
+            else -> null
+        }
+        if (status != null) {
+            Text(
+                text = status,
+                color = if (submittedAnswer != null) OurColors.Primary else OurColors.TextSecondary,
+                fontFamily = font,
+                fontWeight = FontWeight.Bold,
+                fontSize = 13.sp,
+            )
+        }
     }
 }
