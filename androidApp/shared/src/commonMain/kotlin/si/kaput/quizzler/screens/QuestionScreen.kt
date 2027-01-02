@@ -88,6 +88,7 @@ fun QuestionContent(
             score = state.score,
             mapContextName = question.mapContextName,
             mapContextGeometryJson = question.mapContextGeometryJson,
+            mapCountries = question.mapCountries,
             selectedLocation = selectedLocation,
             onSelectLocation = { selectedLocation = it },
             submittedAnswer = state.submittedAnswer,
@@ -101,7 +102,7 @@ fun QuestionContent(
 
     // Str. 3 makete: zemljevid v ozadju, HUD zgoraj, vprašanje + možnosti spodaj
     Box(modifier = Modifier.fillMaxSize()) {
-        QuizMapBackdrop(dimmed = false)
+        QuizMapBackdrop(dimmed = false, blurred = false)
         QuizMapView(
             selectedLocation = null,
             isInteractionLocked = true,
@@ -109,6 +110,10 @@ fun QuestionContent(
             questionKey = state.questionNumber,
             onSelectLocation = {},
             showLoadingOverlay = false,
+            mapCountries = question.mapCountries,
+            initialCenterLat = 51.5,
+            initialCenterLng = 10.5,
+            initialZoom = 3.8,
             modifier = Modifier.fillMaxSize(),
         )
 

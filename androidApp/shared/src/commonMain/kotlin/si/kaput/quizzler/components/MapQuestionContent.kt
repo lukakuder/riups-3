@@ -34,6 +34,7 @@ fun MapQuestionContent(
     score: Int?,
     mapContextName: String?,
     mapContextGeometryJson: String?,
+    mapCountries: List<String> = emptyList(),
     selectedLocation: MapCoordinate?,
     onSelectLocation: (MapCoordinate) -> Unit,
     submittedAnswer: String?,
@@ -70,6 +71,10 @@ fun MapQuestionContent(
                     onSelectLocation(coord)
                 }
             },
+            mapCountries = mapCountries,
+            initialCenterLat = 49.8,
+            initialCenterLng = 13.0,
+            initialZoom = 4.0,
             modifier = Modifier.fillMaxSize(),
         )
 
