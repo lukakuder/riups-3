@@ -45,6 +45,8 @@ import si.kaput.quizzler.ThemeMode
 import si.kaput.quizzler.currentThemeMode
 import si.kaput.quizzler.navigation.Routes
 import si.kaput.quizzler.network.Api
+import si.kaput.quizzler.network.resolveUserError
+import si.kaput.quizzler.network.validateProfileInput
 import si.kaput.quizzler.nunito
 import si.kaput.quizzler.setThemeMode
 
@@ -242,6 +244,12 @@ fun ProfileScreen(
 
         Button(
             onClick = {
+                val validationError = validateProfileInput(email, username)
+                if (validationError != null) {
+                    statusMessage = null
+                    errorMessage = validationError
+                    return@Button
+                }
                 scope.launch {
                     saving = true
                     statusMessage = null
@@ -250,7 +258,10 @@ fun ProfileScreen(
                         Api.editProfile(email = email, username = username)
                         statusMessage = "Podatki so shranjeni."
                     } catch (e: Exception) {
-                        errorMessage = e.message ?: "Shranjevanje ni uspelo."
+                        errorMessage = resolveUserError(
+                            e,
+                            fallback = "Shranjevanje profila ni uspelo. Poskusi znova.",
+                        )
                     } finally {
                         saving = false
                     }
@@ -321,7 +332,10 @@ fun ProfileScreen(
                                     try {
                                         Api.updatePreferences(id, apiTheme)
                                     } catch (e: Exception) {
-                                        errorMessage = e.message ?: "Shranjevanje teme ni uspelo."
+                                        errorMessage = resolveUserError(
+                                            e,
+                                            fallback = "Shranjevanje teme ni uspelo. Poskusi znova.",
+                                        )
                                     }
                                 }
                             }

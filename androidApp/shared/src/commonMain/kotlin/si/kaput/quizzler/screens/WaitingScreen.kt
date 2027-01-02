@@ -54,6 +54,7 @@ import si.kaput.quizzler.navigation.Routes
 import si.kaput.quizzler.network.Api
 import si.kaput.quizzler.network.QuizSocket
 import si.kaput.quizzler.network.StartQuizRequest
+import si.kaput.quizzler.network.resolveUserError
 import si.kaput.quizzler.nunito
 
 @Composable
@@ -218,7 +219,10 @@ fun WaitingScreen(navController: NavController, quizCode: Int) {
                             try {
                                 Api.startQuiz(StartQuizRequest(quizCode))
                             } catch (e: Exception) {
-                                error = e.message ?: "Kviza ni bilo mogoče zagnati."
+                                error = resolveUserError(
+                                    e,
+                                    fallback = "Kviza ni bilo mogoče zagnati. Poskusi znova.",
+                                )
                             } finally {
                                 starting = false
                             }

@@ -59,6 +59,9 @@ import si.kaput.quizzler.navigation.Routes
 import si.kaput.quizzler.network.Api
 import si.kaput.quizzler.network.BASE_URL
 import si.kaput.quizzler.network.QuizSocket
+import si.kaput.quizzler.network.SERVER_UNREACHABLE_MESSAGE
+import si.kaput.quizzler.network.mapSocketErrorMessage
+import si.kaput.quizzler.network.resolveUserError
 import si.kaput.quizzler.nunito
 
 private val QuizCodeVisualTransformation = VisualTransformation { text ->
@@ -249,9 +252,14 @@ fun JoinQuizScreen(navController: NavController) {
                                     QuizSocket.connect(BASE_URL)
                                     QuizSocket.join(code.trim(), name.trim())
                                         .onSuccess { joined = true }
-                                        .onFailure { error = it.message ?: "Pridružitev ni uspela." }
+                                        .onFailure {
+                                            error = mapSocketErrorMessage(
+                                                it.message,
+                                                fallback = "Pridružitev kvizu ni uspela.",
+                                            )
+                                        }
                                 } catch (e: Exception) {
-                                    error = e.message ?: "Napaka pri povezovanju."
+                                    error = resolveUserError(e, fallback = SERVER_UNREACHABLE_MESSAGE)
                                 } finally {
                                     loading = false
                                 }

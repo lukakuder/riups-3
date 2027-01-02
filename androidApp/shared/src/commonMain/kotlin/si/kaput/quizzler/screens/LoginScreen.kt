@@ -39,6 +39,9 @@ import si.kaput.quizzler.components.QuizCardContainer
 import si.kaput.quizzler.components.QuizMapBackdrop
 import si.kaput.quizzler.navigation.Routes
 import si.kaput.quizzler.network.Api
+import si.kaput.quizzler.network.resolveUserError
+import si.kaput.quizzler.network.validateLoginInput
+import si.kaput.quizzler.network.validateRegistrationInput
 import si.kaput.quizzler.nunito
 
 @Composable
@@ -80,7 +83,10 @@ fun LoginScreen(
 
                 OutlinedTextField(
                     value = email,
-                    onValueChange = { email = it },
+                    onValueChange = {
+                        email = it
+                        error = null
+                    },
                     label = { Text("E-pošta", fontFamily = font) },
                     textStyle = LocalTextStyle.current.copy(color = OurColors.Text, fontFamily = font),
                     singleLine = true,
@@ -98,7 +104,10 @@ fun LoginScreen(
                     Spacer(Modifier.height(12.dp))
                     OutlinedTextField(
                         value = username,
-                        onValueChange = { username = it },
+                        onValueChange = {
+                            username = it
+                            error = null
+                        },
                         label = { Text("Uporabniško ime", fontFamily = font) },
                         singleLine = true,
                         textStyle = LocalTextStyle.current.copy(color = OurColors.Text, fontFamily = font),
@@ -117,7 +126,10 @@ fun LoginScreen(
 
                 OutlinedTextField(
                     value = password,
-                    onValueChange = { password = it },
+                    onValueChange = {
+                        password = it
+                        error = null
+                    },
                     label = { Text("Geslo", fontFamily = font) },
                     singleLine = true,
                     textStyle = LocalTextStyle.current.copy(color = OurColors.Text, fontFamily = font),
@@ -147,6 +159,16 @@ fun LoginScreen(
 
                 Button(
                     onClick = {
+                        val validationError = if (isRegister) {
+                            validateRegistrationInput(email, username, password)
+                        } else {
+                            validateLoginInput(email, password)
+                        }
+                        if (validationError != null) {
+                            error = validationError
+                            return@Button
+                        }
+
                         scope.launch {
                             loading = true
                             error = null
@@ -158,7 +180,14 @@ fun LoginScreen(
                                 }
                                 navController.navigate(Routes.PROFILE)
                             } catch (e: Exception) {
-                                error = e.message ?: "Napaka pri prijavi"
+                                error = resolveUserError(
+                                    e,
+                                    fallback = if (isRegister) {
+                                        "Registracija ni uspela. Poskusi znova."
+                                    } else {
+                                        "Prijava ni uspela. Poskusi znova."
+                                    },
+                                )
                             } finally {
                                 loading = false
                             }

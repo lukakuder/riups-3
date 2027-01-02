@@ -57,6 +57,9 @@ import si.kaput.quizzler.network.Api
 import si.kaput.quizzler.network.BASE_URL
 import si.kaput.quizzler.network.CreateQuizRequest
 import si.kaput.quizzler.network.QuizSocket
+import si.kaput.quizzler.network.SERVER_UNREACHABLE_MESSAGE
+import si.kaput.quizzler.network.mapSocketErrorMessage
+import si.kaput.quizzler.network.resolveUserError
 
 private const val MAX_QUESTIONS = 50
 
@@ -101,7 +104,7 @@ fun CreateQuizScreen(navController: NavController) {
                     )
                 )
             } catch (e: Exception) {
-                error = "create: ${e.message}"
+                error = resolveUserError(e, fallback = "Kviza ni bilo mogoče ustvariti. Poskusi znova.")
                 loading = false
                 return@launch
             }
@@ -110,14 +113,17 @@ fun CreateQuizScreen(navController: NavController) {
                 QuizSocket.disconnect()
                 QuizSocket.connect(BASE_URL)
             } catch (e: Exception) {
-                error = "socket: ${e.message}"
+                error = resolveUserError(e, fallback = SERVER_UNREACHABLE_MESSAGE)
                 loading = false
                 return@launch
             }
 
             val joinResult = QuizSocket.join(quiz.code.toString(), playerName.trim())
             if (joinResult.isFailure) {
-                error = "join: ${joinResult.exceptionOrNull()?.message}"
+                error = mapSocketErrorMessage(
+                    joinResult.exceptionOrNull()?.message,
+                    fallback = "Pridružitev kvizu ni uspela.",
+                )
                 loading = false
                 return@launch
             }
