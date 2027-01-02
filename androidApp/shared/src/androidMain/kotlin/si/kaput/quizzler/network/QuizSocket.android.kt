@@ -67,6 +67,20 @@ actual object QuizSocket {
                 } else {
                     emptyList()
                 }
+                val mapCountriesJson = obj.optJSONArray("mapCountries")
+                val parsedMapCountries = if (mapCountriesJson != null) {
+                    List(mapCountriesJson.length()) { i -> mapCountriesJson.optString(i) }
+                        .filter { it.isNotBlank() }
+                } else {
+                    emptyList()
+                }
+                val mapContextObj = obj.optJSONObject("mapContext")
+                val parsedMapContextName = mapContextObj
+                    ?.optString("name")
+                    ?.takeIf { it.isNotBlank() }
+                val parsedMapContextGeometryJson = mapContextObj
+                    ?.optJSONObject("geometry")
+                    ?.toString()
                 _answerCount.value = 0
                 _correctAnswer.value = null
 
@@ -77,7 +91,10 @@ actual object QuizSocket {
                     index = obj.optInt("index"),
                     total = obj.optInt("total"),
                     kind = obj.optString("kind", "text"),
-                    options = parsedOptions
+                    options = parsedOptions,
+                    mapCountries = parsedMapCountries,
+                    mapContextName = parsedMapContextName,
+                    mapContextGeometryJson = parsedMapContextGeometryJson
                 )
             }
             s.on("question_end") { args ->

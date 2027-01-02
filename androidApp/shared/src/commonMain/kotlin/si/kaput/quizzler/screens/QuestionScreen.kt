@@ -47,7 +47,9 @@ import si.kaput.quizzler.network.QuizSocket.playerName
 import si.kaput.quizzler.nunito
 import si.kaput.quizzler.components.ShortAnswerQuestionContent
 import si.kaput.quizzler.components.ChoiceQuestionContent
+import si.kaput.quizzler.components.MapCoordinate
 import si.kaput.quizzler.components.MapQuestionContent
+import si.kaput.quizzler.components.shouldApplyAnswerResult
 import kotlin.time.Duration.Companion.milliseconds
 
 data class QuestionState(
@@ -60,6 +62,7 @@ data class QuestionState(
     val playerName: String? = null,
     val score: Int? = null,
     val submittedAnswer: String? = null,
+    val isSubmitting: Boolean = false,
     val answeredCount: Int,
     val totalPlayers: Int,
 )
@@ -72,8 +75,27 @@ fun QuestionContent(
     val font = nunito()
     var answer by remember(state.questionNumber, state.question) { mutableStateOf("") }
     var selectedAnswer by remember(state.questionNumber, state.question) { mutableStateOf("") }
-    var latInput by remember(state.questionNumber, state.question) { mutableStateOf("") }
-    var lngInput by remember(state.questionNumber, state.question) { mutableStateOf("") }
+    var selectedLocation by remember(state.questionNumber, state.question) {
+        mutableStateOf<MapCoordinate?>(null)
+    }
+
+    if (question.kind == "map") {
+        MapQuestionContent(
+            questionNumber = state.questionNumber,
+            totalQuestions = state.totalQuestions,
+            questionText = state.question,
+            score = state.score,
+            mapContextName = question.mapContextName,
+            mapContextGeometryJson = question.mapContextGeometryJson,
+            selectedLocation = selectedLocation,
+            onSelectLocation = { selectedLocation = it },
+            submittedAnswer = state.submittedAnswer,
+            isSubmitting = state.isSubmitting,
+            secondsLeft = state.secondsLeft,
+            onSubmitJson = { jsonPayload -> onSubmit(jsonPayload) },
+        )
+        return
+    }
 
     Column(
         Modifier
@@ -158,17 +180,6 @@ fun QuestionContent(
                     onSubmit = { onSubmit(selectedAnswer) },
                 )
             }
-            "map" -> {
-                MapQuestionContent(
-                    latInput = latInput,
-                    onLatChange = { latInput = it },
-                    lngInput = lngInput,
-                    onLngChange = { lngInput = it },
-                    submittedAnswer = state.submittedAnswer,
-                    secondsLeft = state.secondsLeft,
-                    onSubmitJson = { jsonPayload -> onSubmit(jsonPayload) },
-                )
-            }
             else -> {
                 println("DEBUG question: kind='${question.kind}', title='${question.title}', options=${question.options}")
                 ShortAnswerQuestionContent(
@@ -194,6 +205,8 @@ fun QuestionScreen(code: Int, navController: NavController) {
     var countdownSeconds by remember { mutableIntStateOf(0) }
     var secondsLeft by remember { mutableIntStateOf(0) }
     var submitted by remember { mutableStateOf<String?>(null) }
+    var submittedQuestionIndex by remember { mutableStateOf<Int?>(null) }
+    var isSubmitting by remember { mutableStateOf(false) }
     var score by remember { mutableStateOf<Int?>(null) }
     var pendingScore by remember { mutableStateOf<Int?>(null) }
     var showLeaderboard by remember { mutableStateOf(false) }
@@ -219,6 +232,8 @@ fun QuestionScreen(code: Int, navController: NavController) {
         showLeaderboard = false
         score = pendingScore
         submitted = null
+        submittedQuestionIndex = null
+        isSubmitting = false
         secondsLeft = q.availableTime
         while (secondsLeft > 0) {
             delay(1000.milliseconds)
@@ -251,6 +266,8 @@ fun QuestionScreen(code: Int, navController: NavController) {
         LeaderboardScreen(q.index, q.total, playerName)
     } else {
         key(q.index) {
+            val activeSubmitted = if (submittedQuestionIndex == q.index) submitted else null
+            val activeSubmitting = isSubmitting && submittedQuestionIndex == null
             QuestionContent(
                 question = q,
                 state = QuestionState(
@@ -259,19 +276,35 @@ fun QuestionScreen(code: Int, navController: NavController) {
                     question = q.content,
                     secondsLeft = secondsLeft,
                     totalSeconds = q.availableTime,
-                    submittedAnswer = submitted,
+                    submittedAnswer = activeSubmitted,
+                    isSubmitting = activeSubmitting,
                     score = score,
                     answeredCount = answeredCount,
                     totalPlayers = players.size,
                 ),
                 onSubmit = { text ->
+                    val targetQuestionIndex = q.index
+                    if (isSubmitting || submittedQuestionIndex == targetQuestionIndex || secondsLeft <= 0) {
+                        return@QuestionContent
+                    }
+                    isSubmitting = true
                     scope.launch {
-                        QuizSocket.answer(code.toString(), answer = text)
-                            .onSuccess { result ->
-                                submitted = text
-                                pendingScore = result.score
-                                if (secondsLeft <= 0) score = result.score
+                        try {
+                            val result = QuizSocket.answer(code.toString(), answer = text)
+                            if (!shouldApplyAnswerResult(targetQuestionIndex, question?.index)) {
+                                return@launch
                             }
+                            result.onSuccess { answerResult ->
+                                submitted = text
+                                submittedQuestionIndex = targetQuestionIndex
+                                pendingScore = answerResult.score
+                                if (secondsLeft <= 0) score = answerResult.score
+                            }
+                        } finally {
+                            if (shouldApplyAnswerResult(targetQuestionIndex, question?.index)) {
+                                isSubmitting = false
+                            }
+                        }
                     }
                 },
             )

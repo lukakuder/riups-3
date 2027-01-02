@@ -9,7 +9,8 @@ data class Question(
     val kind: String = "text",
     val options: List<String> = emptyList(),
     val mapCountries: List<String> = emptyList(),
-    val mapContextName: String? = null
+    val mapContextName: String? = null,
+    val mapContextGeometryJson: String? = null
 )
 data class AnswerResult(
     val isCorrect: Boolean,

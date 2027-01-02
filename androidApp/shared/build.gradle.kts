@@ -60,6 +60,7 @@ kotlin {
             implementation(libs.compose.uiTooling)
             implementation("io.ktor:ktor-client-okhttp:${ktorVersion}")
             implementation("io.socket:socket.io-client:2.1.0") { exclude(group = "org.json", module = "json") }
+            implementation(libs.maplibre.android)
         }
         commonMain.dependencies {
             implementation(libs.compose.runtime)
